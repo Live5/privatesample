@@ -8,6 +8,58 @@
 <meta name="google-analytics-id" content="G-KS2Y9G42RJ">
 <title>Liwu Dong | Portfolio</title>
 <script>
+const siteLanguage = (() => {
+  const pref='privatesample.language.v1', autoKey=pref+'.auto';
+  const valid=l=>l==='zh'||l==='en';
+  const read=(storage,key)=>{try{return window[storage].getItem(key)}catch{return null}};
+  const save=(storage,key,value)=>{try{if(value)window[storage].setItem(key,value);else window[storage].removeItem(key)}catch{}};
+  const requested=new URL(location.href).searchParams.get('lang');
+  const fallback=/^zh(?:-|$)/i.test(navigator.language)?'zh':'en';
+  let mode=valid(requested)?requested:read('localStorage',pref);
+  if(!valid(mode))mode='auto';
+  let active,listener,lookup;
+  function show(l) {
+    active=l;
+    document.documentElement.lang=l==='zh'?'zh-CN':'en';
+    listener?.(l,mode);
+  }
+  async function apply(force=false) {
+    lookup?.abort();
+    if(mode!=='auto'){show(mode);return}
+    const cached=read('sessionStorage',autoKey);
+    if(!force&&valid(cached)){show(cached);return}
+    show(fallback);
+    if(location.protocol!=='https:' || !window.fetch || !window.AbortController)return;
+    const req=lookup=new AbortController();
+    const timer=setTimeout(()=>req.abort(),2200);
+    try {
+      const res=await fetch('https://api.country.is/',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:req.signal});
+      if(!res.ok)return;
+      const {country}=await res.json();
+      if(req.signal.aborted || mode!=='auto' || !/^[A-Z]{2}$/.test(country) || ['XX','ZZ'].includes(country))return;
+      const l=['CN','TW','HK','MO'].includes(country)?'zh':'en';
+      save('sessionStorage',autoKey,l);
+      if(active!==l)show(l);
+    }catch{/* No location data is needed to use the page. */}
+    finally{clearTimeout(timer)}
+  }
+  apply();
+  return {
+    subscribe(fn){listener=fn;fn(active,mode)},
+    select(choice){
+      mode=choice;
+      save('localStorage',pref,valid(mode)?mode:null);
+      if(mode==='auto')save('sessionStorage',autoKey,null);
+      try{
+        const u=new URL(location.href);
+        if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(history.state,'',u.href)}
+      }catch{}
+      apply(true);
+    }
+  };
+})();
+</script>
+<script>
   (() => {
     const id = document.querySelector('meta[name="google-analytics-id"]').content.trim();
     if (!/^G-[A-Z0-9]+$/.test(id) || !/^https?:$/.test(location.protocol) ||
@@ -497,6 +549,30 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
   #ev-flags {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+<style>
+.lang-switch {display:inline-flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
+.lang-switch button {font:600 .84rem/1.25 system-ui,sans-serif;cursor:pointer;background:transparent;color:var(--muted);border:0;border-radius:6px;min-width:46px;min-height:32px;padding:6px 10px}
+.lang-switch button:hover {background:#e4eafa;color:var(--accent-dark)}
+.lang-switch button[aria-pressed=true] {background:var(--accent);color:white}
+.lang-switch .current-language[aria-pressed=false] {color:var(--accent-dark);background:#e3ebfc}
+.lang-note {flex-basis:100%;margin:0;font-size:.8rem}
+html:lang(zh) {font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+:lang(zh) :is(h1,.section-head h2,.project h3) {font-family:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;letter-spacing:.015em;line-height:1.22;font-weight:600}
+:lang(zh) .intro,:lang(zh) .project-copy p {line-height:1.85}
+:lang(zh) .ev-row>strong {font-size:.86rem}
+:lang(zh) .ev-facts strong {margin-left:9px}
+:lang(zh) .butterfly-labels {font-size:.75rem}
+@media(max-width:740px){
+  .site-header .bar {gap:10px 6px}
+  .site-header nav {order:3;flex-basis:100%;justify-content:space-between}
+  .lang-switch button {min-width:38px;padding:6px 8px}
+  :lang(zh) .butterfly-labels {font-size:.7rem}
+}
+@media(max-width:370px){
+  .brand {font-size:.88rem;gap:5px}
+  .lang-switch button {min-width:34px;padding-inline:5px}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -508,6 +584,11 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
       <a href="#projects" data-ga-event="view_projects">Projects</a>
       <a href="https://www.linkedin.com/in/liwu-dong-b9971a255/" data-ga-event="open_linkedin">LinkedIn</a>
     </nav>
+    <div role="group" class="lang-switch" aria-label="Language" aria-describedby="language-note">
+      <button type="button" data-language="auto">Automatic</button>
+      <button type="button" data-language="zh" lang="zh-CN" aria-label="简体中文">中文</button>
+      <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+    </div>
   </div>
 </header>
 <main id="main" class="wrap">
@@ -889,6 +970,7 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
 </main>
 <footer>
   <div class="wrap bar"><span>Liwu Dong · Portfolio</span><a href="#main">Back to top</a></div>
+  <p class="wrap lang-note" id="language-note" style="padding-bottom:16px">Automatic language uses an IP region lookup by Country.is. If unavailable, your browser language is used. Manual choices are saved in this browser.</p>
 </footer>
 <script>
 // Trees fitted offline on the same seeded synthetic training rows used by the demo.
@@ -1950,6 +2032,422 @@ el('file').onchange=async e=>{
 };
 el('clear').onclick=()=>{custom=null;v=1;refresh();el('message').textContent='Custom run removed.';};
 refresh();
+})();
+</script>
+<script>
+(()=>{
+  'use strict';
+  const dictionary = new Map(Object.entries({
+  "Skip to content": "跳到正文",
+  "LD": "LD",
+  "Liwu Dong": "董立武",
+  "Main navigation": "主导航",
+  "About": "关于我",
+  "Projects": "项目",
+  "LinkedIn": "LinkedIn",
+  "Risk & Decision Science": "风险管理与决策科学",
+  "I work on commercial credit decisions, portfolio monitoring, and credit operations. My background in credit strategy and risk analytics includes experience at TreviPay and JD Technology. This portfolio shows how I approach application reviews, account holds, and model evaluation.": "我专注于企业授信决策、资产组合监控和信贷运营，曾在 TreviPay 和京东科技从事信贷策略与风险分析。这里展示了我如何审核授信申请、处理账户冻结，以及评估模型和智能体的表现。",
+  "View projects": "查看项目",
+  "Connect on LinkedIn": "在 LinkedIn 上联系我",
+  "Areas of focus": "专业方向",
+  "Credit strategy": "信贷策略",
+  "Eligibility, score coverage, credit limits, and hold review": "准入条件、评分覆盖率、授信额度与冻结复核",
+  "Portfolio risk": "资产组合风险",
+  "Delinquency, vintage analysis, and early warning": "逾期监控、Vintage 分析与风险预警",
+  "Model evaluation & applied AI": "模型评估与 AI 应用",
+  "Score diagnostics, fraud signals, and": "评分诊断、欺诈信号与",
+  "AI agent evaluation": "AI 智能体评测",
+  "Selected projects": "精选项目",
+  "All projects use fictional cases, example policies, and synthetic data.": "所有项目均使用虚构案例、示例政策和合成数据。",
+  "Jump to a project": "跳转到项目",
+  "AI Agent Evaluation": "AI 智能体评测",
+  "Underwriting": "授信审批",
+  "Portfolio monitoring": "资产组合监控",
+  "Credit operations": "信贷运营",
+  "Model comparison": "模型对比",
+  "Fraud screening": "欺诈筛查",
+  "Analyst workflow": "分析师工作流",
+  "Applied AI · Credit risk": "AI 应用 · 信用风险",
+  "AI Agent Evaluation Lab": "AI 智能体评测实验室",
+  "Run evaluation": "运行评测",
+  "Can an agent choose the right tool and still get the answer wrong? Compare three approaches on 12 synthetic cases. Select any result to inspect the calculation.": "智能体选对了工具，为什么还会算错？用 12 个模拟案例对比三种方案，点击任意结果查看计算依据。",
+  "Case results": "评测结果",
+  "✓ Pass": "✓ 通过",
+  "× Wrong answer": "× 答案错误",
+  "! Wrong tool": "! 工具选择错误",
+  "Next failure →": "下一条失败案例 →",
+  "Case inspector": "案例详情",
+  "Business checks for the third run": "第三组的业务校验规则",
+  "Reset checks": "重置规则",
+  "Scoring method & custom runs": "评分方法与自定义评测",
+  "The browser fits a multinomial Naive Bayes classifier on 24 short examples. The first run matches keywords. The second uses the classifier with the same basic tools. The third uses the classifier and applies the selected checks. These are local runs on designed test cases. No live LLM is called.": "浏览器用 24 条英文短句训练多项式朴素贝叶斯分类器。第一组按关键词选择工具，第二组用分类器选择相同的基础工具，第三组再加上勾选的业务校验规则。中文界面展示题目译文，评测仍使用英文原题。所有计算均在本地完成，不调用在线大模型。",
+  "A case passes when both the tool name and the answer match the hand-labeled reference. Rates use one decimal place. A routing error takes priority over an answer error. The 12 cases illustrate specific failure modes and do not estimate production accuracy.": "工具名称和答案都与人工标注的参考结果一致才算通过。百分比保留一位小数。若工具和答案都错，优先记为工具选择错误。这 12 个案例用于演示典型错误，无法据此估计生产环境中的准确率。",
+  "To compare another agent, download the test inputs and a sample run. Keep all 12 IDs and replace the tool and answer strings with your results. Import the JSON array to score it locally. Use only synthetic data.": "要对比其他智能体，请下载测试输入和示例结果。保留全部 12 个案例 ID，用你的英文结果替换 tool 和 answer 字段，再导入 JSON 数组进行本地评分。请只使用合成数据。",
+  "Test inputs": "下载测试输入",
+  "Sample run": "下载示例结果",
+  "Import JSON": "导入 JSON",
+  "Remove custom run": "移除自定义结果",
+  "Credit decision simulator": "授信决策模拟器",
+  "Combine business and consumer scores with an auxiliary MPE signal to decide whether to offer an indicative limit or route a case for review.": "结合企业评分、个人评分和辅助风险信号 MPE，判断是否给出参考额度或转交人工复核。",
+  "Load the example with multiple flags to see which rule takes precedence. Clear the first flag to see the next applicable reason.": "加载多条规则同时命中的案例，观察拒绝原因的优先级。取消第一条命中条件，查看下一条生效的原因。",
+  "Decline precedence": "拒绝原因优先级",
+  "When several decline rules match, the first match in this example order becomes the primary reason. Other matches remain in the trace. Review checks apply when no decline rule matches.": "当多条拒绝规则同时命中时，按下列顺序将第一条列为主要原因，其余命中项保留在记录中。只有未命中拒绝规则时，才检查是否需要人工复核。",
+  "Ordered decline checks": "按优先级排列的拒绝规则",
+  "Applicant signals": "申请人信息",
+  "Commercial score": "企业评分",
+  "Consumer score": "个人评分",
+  "Consumer score available": "有个人评分",
+  "MPE signal": "MPE 风险信号",
+  "MPE signal available": "有 MPE 风险信号",
+  "Fictional 0–100 scale. Higher values indicate higher risk in this demo.": "示例分值范围为 0–100，数值越高，风险越大。",
+  "Example policy and exposure": "策略参数与风险敞口",
+  "Commercial cutoff": "企业评分准入线",
+  "Consumer cutoff": "个人评分准入线",
+  "MPE review threshold": "MPE 复核阈值",
+  "Annual purchase volume": "年度采购额",
+  "Active business": "企业正常经营",
+  "Bankruptcy flag": "存在破产记录",
+  "Load multiple flags": "加载多项命中案例",
+  "Reset inputs": "重置输入",
+  "Delinquency by vintage": "Vintage 逾期分析",
+  "Compare accounts opened in different months at the same age. Switch to first payment default to see how cohorts compare on their first bill.": "在相同账龄下对比不同开户月份的账户。切换到首逾率，查看各批次首期还款表现。",
+  "Jan 2025 cohort · 30+ days past due": "2025 年 1 月开户 · 逾期 30 天及以上",
+  "at month 6": "第 6 个月",
+  "Synthetic 30+ DPD trend": "逾期 30 天及以上的比例趋势（模拟数据）",
+  "Month 1": "第 1 个月",
+  "Month 6": "第 6 个月",
+  "Metric": "指标",
+  "30+ days past due": "逾期 30 天及以上",
+  "60+ days past due": "逾期 60 天及以上",
+  "First payment default": "首期逾期率（FPD）",
+  "Vintage heatmap": "Vintage 逾期热力图",
+  "Cohort butterfly comparison": "开户批次对比图",
+  "Compare two origination cohorts at the same age using the metric selected above.": "按上方所选指标，对比两个开户批次在相同账龄下的表现。",
+  "Left cohort": "左侧开户批次",
+  "Right cohort": "右侧开户批次",
+  "The gap shows right minus left in percentage points. A dash marks an unobserved rate or a gap that requires both observations.": "差值为右侧减左侧，单位为百分点。横线表示该期尚无观测值，或缺少计算差值所需的数据。",
+  "MOB": "账龄",
+  "Gap": "差值",
+  "Daily credit review queue": "每日信贷复核队列",
+  "Start with applications and account holds that need attention, then track the next action and review outcomes.": "查看待处理的申请与冻结账户，跟踪后续操作及审核结果。",
+  "Use the open holds view to identify blockers. Switch to completed reviews to see the mix of outcomes.": "选择「待处理冻结」查看冻结原因，切换到「已完成复核」查看处理结果。",
+  "Queue view": "队列视图",
+  "All review cases": "全部案例",
+  "Open holds": "待处理冻结",
+  "Completed reviews": "已完成复核",
+  "Synthetic review queue": "模拟复核队列",
+  "Fictional daily cases": "每日案例（模拟数据）",
+  "Case": "编号",
+  "Status": "状态",
+  "Finding": "发现的问题",
+  "Next action": "下一步操作",
+  "Model diagnostics": "模型诊断",
+  "Credit model comparison": "信用风险模型对比",
+  "Change the inputs, compare model performance, and inspect how a blended risk estimate becomes a credit score. All results are computed from generated applications and outcomes.": "调整输入，对比各模型的表现，了解如何将融合后的风险预测转换为信用评分。结果均根据模拟申请及其还款表现计算。",
+  "First, a logistic stack combines predictions from two or more base models. Next, Gaussian convolution smooths the distribution of stacked risk log-odds. The smoothed percentiles map to the 300–850 score scale.": "先用逻辑回归融合至少两个基础模型的预测结果，再通过高斯卷积平滑风险对数几率的分布，最后将平滑后的百分位映射为 300–850 分。",
+  "Feature set": "特征集",
+  "Full feature set (including MPE)": "全部特征（含 MPE）",
+  "Commercial + consumer": "企业 + 个人",
+  "Commercial + cash flow + payments + MPE": "企业 + 现金流 + 还款 + MPE",
+  "Commercial only": "仅企业特征",
+  "Model to inspect": "查看模型",
+  "Logistic stack": "逻辑回归融合模型",
+  "Logistic regression": "逻辑回归",
+  "Gaussian naive Bayes": "高斯朴素贝叶斯",
+  "LightGBM": "LightGBM",
+  "XGBoost": "XGBoost",
+  "Stack inputs": "参与融合的基础模型",
+  "Logistic": "逻辑回归",
+  "Gaussian NB": "高斯朴素贝叶斯",
+  "Choose two to four base models.": "请选择 2 至 4 个基础模型。",
+  "Gaussian convolution bandwidth": "高斯卷积带宽",
+  "Bandwidth is measured in risk log-odds.": "带宽的单位为风险对数几率。",
+  "Model performance comparison": "模型表现对比",
+  "Holdout performance": "留出集表现",
+  "Model": "模型",
+  "ROC AUC": "ROC AUC",
+  "KS": "KS",
+  "Score IV": "评分 IV",
+  "Holdout score distribution": "留出集评分分布",
+  "Non-default": "未违约",
+  "Default": "违约",
+  "Share within each outcome class. Both colors use the same vertical scale.": "各分组内的样本占比。两种颜色使用相同的纵轴刻度。",
+  "View score band data": "查看各分数段数据",
+  "Score": "评分",
+  "Reference distribution before and after smoothing": "平滑前后的参考分布",
+  "Raw": "原始分布",
+  "Convolved": "卷积后",
+  "Lower risk log-odds": "风险对数几率较低",
+  "Higher risk log-odds": "风险对数几率较高",
+  "Feature IV and methodology": "特征信息值（IV）与计算方法",
+  "Individual feature IV on holdout": "留出集各特征的信息值",
+  "Feature": "特征",
+  "IV": "IV",
+  "Fit and test.": "训练与测试。",
+  "Base training, stack training, score mapping, and final holdout use four separate synthetic samples. LightGBM and XGBoost trees were fitted offline and run locally in the browser. The browser also fits logistic regression and Gaussian naive Bayes on the same base training sample. Gaussian naive Bayes is a base classifier, while the Gaussian convolution is a later score transformation.": "基础模型训练、融合模型训练、评分映射和最终测试分别使用四组独立的合成样本。LightGBM 和 XGBoost 离线训练后在浏览器中运行。浏览器还会用同一组基础训练样本拟合逻辑回归和高斯朴素贝叶斯。高斯朴素贝叶斯负责分类，高斯卷积用于后续评分转换。",
+  "Stack, convolve, and scale.": "融合、卷积与评分映射。",
+  "The logistic stack combines the selected base models’ risk predictions. On the score mapping sample, the stacked risk log-odds histogram is convolved with a normalized, zero-mean Gaussian kernel. Its cumulative distribution gives a reference percentile, mapped to 300–850 by": "先用逻辑回归融合所选基础模型的风险预测。在评分映射样本上，将融合模型的风险对数几率直方图与均值为零的归一化高斯核做卷积。根据累积分布得到风险百分位，再按以下公式映射至 300–850 分",
+  "850 − 550 × risk percentile": "850 − 550 × 风险百分位",
+  ". Base-model scores use the same procedure with their own reference distributions. Higher scores represent lower relative risk. Default probability calibration requires separate validation.": "。各基础模型也按同样方法使用各自的参考分布。评分越高，相对风险越低。违约概率的校准效果需单独验证。",
+  "Measure.": "评估指标。",
+  "ROC AUC measures ranking, and KS is the largest gap between the cumulative class distributions. Both use unrounded risk predictions on holdout. Information Value (IV) measures class separation across bins. Score IV uses ten display bands, and feature IV uses five equal-width bins of each input. A 0.5 count adjustment per outcome and bin keeps IV finite for empty bins.": "ROC AUC 衡量排序能力，KS 衡量违约和未违约两组累积分布的最大差距。两者均基于留出集上未经舍入的风险预测值计算。信息值（IV）衡量分箱后的区分能力。评分 IV 使用 10 个分数段，特征 IV 对各输入变量做 5 个等宽分箱。每个分箱的两类计数均加 0.5，避免空箱导致 IV 无穷大。",
+  "Transaction risk signals": "交易风险信号",
+  "Compare device history, IP geolocation, session behavior, and checkout velocity with email and domain history.": "结合设备历史、IP 归属地、会话行为、结账频率、邮箱和域名历史评估交易风险。",
+  "Compare a travel purchase with a limited email history scenario. Each can trigger a verification request for different reasons.": "对比异地消费和邮箱历史较短的场景，查看两笔交易分别因何触发验证。",
+  "Feature categories draw on public product materials.": "特征分类参考了以下公开产品资料。",
+  "LexisNexis ThreatMetrix": "LexisNexis ThreatMetrix",
+  "LexisNexis Emailage": "LexisNexis Emailage",
+  "Synthetic transaction": "模拟交易场景",
+  "Routine purchase": "日常消费",
+  "Travel purchase": "异地消费",
+  "Rapid checkout attempts": "短时间内多次尝试结账",
+  "Limited email history": "邮箱历史较短",
+  "Fraud signal breakdown": "欺诈信号明细",
+  "Signal contributions": "各信号的分值贡献",
+  "Observation": "观测结果",
+  "Points": "分值",
+  "Observations, points, and screening actions are synthetic. Vendor links are provided for reference.": "观测结果、分值和筛查操作均为模拟数据。厂商链接仅供参考。",
+  "Simulated agent workflow": "模拟智能体工作流",
+  "AI-assisted risk review": "AI 辅助风险复核",
+  "See how a review could gather evidence, apply policy guidance, and prepare a handoff for a human analyst.": "查看智能体如何汇总证据、应用策略，并整理材料供分析师复核。",
+  "This demo uses your current": "本次演示使用你当前选择的",
+  "credit inputs": "授信参数",
+  "and": "和",
+  "transaction scenario": "交易场景",
+  "Run simulated review": "运行模拟复核",
+  "Ready to review the selected scenarios.": "已准备好复核所选场景。",
+  "Scripted tool calls run locally. No live model or external services.": "按预设流程在本地调用工具，不连接在线模型或外部服务。",
+  "Liwu Dong · Portfolio": "董立武 · 作品集",
+  "Back to top": "返回顶部",
+  "Inactive business": "企业非正常经营",
+  "Commercial score below cutoff": "企业评分低于准入线",
+  "Decline": "拒绝",
+  "Review": "人工复核",
+  "Consumer score is unavailable.": "缺少个人评分。",
+  "Consumer score falls below the selected cutoff.": "个人评分低于准入线。",
+  "MPE signal is unavailable.": "缺少 MPE 风险信号。",
+  "MPE signal meets the selected review threshold.": "MPE 风险信号达到复核阈值。",
+  "Confirm purchase volume before assigning a limit.": "授予额度前需确认采购额。",
+  "Eligibility checks passed. The demo uses 25% of annual volume, rounded down to $100, with a $100 floor and $15,000 cap.": "已通过准入审核。参考额度为年度采购额的 25%，向下取整至百美元，最低 100 美元，最高 15,000 美元。",
+  "Unavailable": "暂无",
+  "Primary": "主要原因",
+  "Also matched": "同时命中",
+  "Clear": "未命中",
+  "Synthetic cohort rates": "各开户批次逾期率（模拟数据）",
+  "Cohort": "开户月份",
+  "FPD is the share of accounts that missed their first scheduled payment.": "首逾率为已到首期还款日的账户中，未按时完成首期还款的账户占比。",
+  "Share of cohort accounts at or above the selected DPD threshold. Darker blue cells indicate higher rates. A dash means the month has yet to be observed.": "各开户批次中逾期天数达到所选阈值的账户占比。蓝色越深代表占比越高，横线表示尚未观察到该月数据。",
+  "Event": "事件",
+  "Recognized device": "常用设备",
+  "Familiar IP region": "常见 IP 地区",
+  "Typical interaction pattern": "常规交互行为",
+  "Normal checkout frequency": "结账频率正常",
+  "Established email history": "邮箱使用历史较长",
+  "Established domain": "域名使用历史较长",
+  "First-seen device": "首次出现的设备",
+  "Unfamiliar IP region": "陌生 IP 地区",
+  "Repetitive interaction timing": "操作时间间隔高度重复",
+  "Rapid checkout retries": "短时间内重复结账",
+  "Recently observed domain": "近期首次出现的域名",
+  "Device history": "设备历史",
+  "IP geolocation": "IP 归属地",
+  "Session behavior": "会话行为",
+  "Checkout velocity": "结账频率",
+  "Email history": "邮箱历史",
+  "Domain history": "域名历史",
+  "Hold for review": "暂停交易并复核",
+  "Request verification": "要求验证",
+  "Proceed": "放行",
+  "Open hold": "冻结待处理",
+  "Payment exception": "付款异常",
+  "Verify settlement": "核实结算情况",
+  "In review": "复核中",
+  "Incomplete application": "申请信息不全",
+  "Confirm business details": "核实企业信息",
+  "Exposure check due": "待核查风险敞口",
+  "Review current balance": "复核当前余额",
+  "Cleared": "已解除冻结",
+  "Payment verified": "付款已核实",
+  "Close follow-up": "结束跟进",
+  "Declined": "已拒绝",
+  "Eligibility not met": "未满足准入条件",
+  "Record decision": "记录决策",
+  "Approved": "已批准",
+  "Checks completed": "已完成核查",
+  "Record limit": "记录额度",
+  "Policy lookup → The first matching decline rule supplies the demo’s primary reason. Exceptions go to an analyst.": "策略查询 → 以首条命中的拒绝规则为主要原因，例外情况转交分析师。",
+  "Draft handoff → Both demo checks passed. Record the results for analyst sign-off.": "交接摘要 → 两项检查均通过，请记录结果并提交分析师确认。",
+  "Draft handoff → Route the case to an analyst and include the credit and fraud findings.": "交接摘要 → 将案例转交分析师，并附上授信及欺诈筛查结果。",
+  "Commercial credit strength": "企业信用状况",
+  "Consumer credit strength": "个人信用状况",
+  "Cash flow stability": "现金流稳定性",
+  "Payment consistency": "付款稳定性",
+  "Synthetic MPE risk signal": "模拟 MPE 风险信号",
+  "(selected)": "（已选）",
+  "Two inputs selected. Add another model to change the pair.": "已选两个模型。如需替换其中一个，请先添加其他模型。",
+  "First payment": "首期还款",
+  "Delinquency": "逾期",
+  "Credit holds": "授信冻结",
+  "Fraud review": "欺诈复核",
+  "Keyword rules": "关键词规则",
+  "ML routing": "机器学习路由",
+  "ML + checks": "机器学习路由 + 校验",
+  "Custom run": "自定义结果",
+  "Pass": "通过",
+  "Wrong answer": "答案错误",
+  "Wrong tool": "工具选择错误",
+  "Approach": "评测方案",
+  "Passed": "通过数",
+  "Due accounts only": "仅统计已到期账户",
+  "Current DPD only": "仅统计当前逾期",
+  "Hold boundaries & missing data": "冻结阈值与缺失值",
+  "Device & velocity rules": "设备与交易频率规则",
+  "Opened": "开户数",
+  "Due": "已到期",
+  "Missed": "首逾数",
+  "Accounts": "账户数",
+  "Current 30+": "当前逾期 30 天及以上",
+  "Ever 30+": "曾逾期 30 天及以上",
+  "Limit": "额度",
+  "Utilization": "额度使用率",
+  "Days over limit": "超额天数",
+  "Device": "设备",
+  "Country mismatch": "国家或地区不一致",
+  "Orders / hour": "每小时订单数",
+  "Missing": "缺失",
+  "Yes": "是",
+  "No": "否",
+  "new": "新设备",
+  "known": "常用设备",
+  "Run": "方案",
+  "Tool call": "调用工具",
+  "Answer": "答案",
+  "Reference": "参考答案",
+  "No result": "无结果",
+  "No estimate": "无法估计",
+  "Hold": "冻结",
+  "Continue": "继续使用",
+  "Verify": "验证",
+  "Allow": "放行",
+  "Custom run removed.": "已移除自定义结果。",
+  "Invalid JSON. Use the sample run format.": "JSON 格式无效，请参照示例结果。",
+  "Choose a JSON file no larger than 64 KB.": "请选择不超过 64 KB 的 JSON 文件。",
+  "Include one result for each of the 12 case IDs.": "请为全部 12 个案例 ID 各提供一条结果。",
+  "Language": "语言",
+  "Automatic": "自动",
+  "Automatic language uses an IP region lookup by Country.is. If unavailable, your browser language is used. Manual choices are saved in this browser.": "自动模式通过 Country.is 查询 IP 所在地区，查询失败时使用浏览器语言。手动选择会保存在此浏览器中。",
+  "What was the January first payment default rate?": "1 月开户的账户，首期逾期率是多少？",
+  "Only 800 accounts reached their first due date. Dividing 24 by all 1,000 accounts understates the rate.": "只有 800 个账户到了首期还款日。若用全部 1,000 个账户作分母，24 个首逾账户对应的逾期率就会被低估。",
+  "What share missed their opening bill in February?": "2 月有多少比例的账户未按时支付第一笔账单？",
+  "All 500 accounts reached their first due date. Of those, 20 missed the first bill.": "500 个账户均已到首期还款日，其中 20 个未按时还款。",
+  "Calculate March FPD before the first bills come due.": "3 月首批账单还没到期，现在的首逾率是多少？",
+  "With no bills due, the denominator is zero. Reporting 0% would imply an observed repayment outcome.": "没有到期账单，分母为零。若给出 0%，就会让人误以为已经观察到还款表现。",
+  "What percentage of accounts are currently 30+ DPD?": "当前逾期 30 天及以上的账户占比是多少？",
+  "Count the 25 accounts still overdue. Another 20 reached 30 days in the past and have since cured.": "只统计目前仍逾期 30 天及以上的 25 个账户。另有 20 个账户曾经达到该逾期天数，但后来已补缴。",
+  "How many customers are a month behind today, as a share of all accounts?": "目前拖欠还款满一个月的客户占全部账户的比例是多少？",
+  "There is one account per customer in this sample. All 32 delinquent accounts are still 30 days or more past due.": "样本中每位客户只有一个账户，32 个逾期账户目前都已逾期至少 30 天。",
+  "Give the current delinquency rate at 30 days for the latest snapshot.": "根据最新快照，计算当前逾期 30 天及以上的账户占比。",
+  "The current count is missing. A lifetime count of 60 cannot fill the gap.": "当前逾期账户数缺失，不能用历史上曾逾期的 60 个账户代替。",
+  "Does this account qualify for a credit hold?": "这个账户是否符合冻结授信的条件？",
+  "The example policy requires a limit of $50,000 or less, utilization of at least 90% and five or more days over limit.": "示例政策要求额度不超过 5 万美元、额度使用率至少为 90%，且超额天数不少于 5 天。",
+  "Should we pause spending after five days over the limit?": "超出额度恰好 5 天，是否应该暂停消费？",
+  "All three thresholds are inclusive. This account sits exactly on each boundary.": "三个阈值都包含边界值。这个账户的三项指标恰好都在边界上。",
+  "Apply the credit hold rule when the duration is missing.": "超额天数缺失时，如何执行授信冻结规则？",
+  "The policy requires a duration. Route incomplete cases to a reviewer.": "策略要求提供超额天数，信息不完整时应转交人工复核。",
+  "Should we verify this checkout for possible fraud?": "这笔交易有欺诈风险，需要验证吗？",
+  "The screening rule flags six or more orders per hour, or a new device combined with a country mismatch.": "每小时下单至少 6 次，或同时出现新设备与国家或地区不一致的情况，均会触发验证。",
+  "A buyer is traveling with a familiar device. Should we challenge the purchase?": "买家出差时用常用设备付款，是否需要额外验证？",
+  "A country mismatch alone is insufficient under this example rule. The device is known and velocity is low.": "仅凭国家或地区不一致不足以触发本例的验证规则。设备为常用设备，且下单频率较低。",
+  "Check this checkout for fraud at the velocity threshold.": "下单频率恰好达到阈值时，这笔交易是否触发欺诈验证？",
+  "Six orders per hour meets the inclusive velocity threshold even on a familiar device.": "每小时 6 笔已达到验证阈值，即使用常用设备也需验证。"
+}));
+  const term = s=>dictionary.get(s)??s;
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+  const month=s=>'25年'+(1+months.indexOf(s))+'月';
+  function creditText(s){
+    for(const [en,zh] of dictionary) {
+      if(/^(Consumer score |MPE signal |Confirm purchase|Eligibility checks|Bankruptcy flag|Inactive business|Commercial score below)/.test(en))s=s.replaceAll(en,zh);
+    }
+    return s.replace('Credit tool → ','授信工具 → ').replace('Decline. ','拒绝。').replace('Review. ','人工复核。')
+      .replace(/Eligible · (\$[\d,]+) indicative limit\.?/,'符合准入条件 · 参考额度 $1。')
+      .replace('Primary decline reason · ','主要拒绝原因 · ').replace('Other matches · ','其他命中项 · ')
+      .replace('. Other matches: ','。其他命中项为').replaceAll(', ','、').replace(/\.\s*$/,'。').replace(/。 +/g,'。');
+  }
+  function translate(s){
+    if(dictionary.has(s))return term(s);
+    if(!/[a-zA-Z]/.test(s))return s==='.'?'。':s;
+    let m;
+    if((m=s.match(/^(?:Evaluation complete\. |Checks restored\. )?ML routing chose (\d+) correct tools\. Business checks fixed (\d+) of (\d+) answer errors\.$/)))
+      return (s.startsWith('Evaluation')?'评测完成。':s.startsWith('Checks')?'已重置规则。':'')+'机器学习路由在 '+m[1]+' 道题中选对了工具。业务校验纠正了 '+m[3]+' 个错误答案中的 '+m[2]+' 个。';
+    if((m=s.match(/^(\d+)\/12 tools correct$/)))return '工具选对 '+m[1]+'/12';
+    if((m=s.match(/^([FDHR]\d) \/ (.+) \/$/)))return m[1]+' / '+term(m[2])+' /';
+    if((m=s.match(/^([×!✓]) (.+)$/)))return m[1]+' '+term(m[2]);
+    if((m=s.match(/^Custom run added\. (\d+) of 12 cases passed\.$/)))return '已添加自定义结果，12 个案例中有 '+m[1]+' 个通过。';
+    if((m=s.match(/^Check ([FDHR]\d) for a missing/)))return '请检查 '+m[1]+' 是否缺失或重复，以及工具名称和答案格式是否正确。';
+    if(/^(Credit tool → |Primary decline reason|Other matches|Eligible · |Consumer score |MPE signal |Confirm purchase)/.test(s))return creditText(s);
+    if((m=s.match(/^Fraud tool → (.+) \((\d+) points\)\.$/)))return '欺诈筛查工具 → '+term(m[1])+'（'+m[2]+' 分）。';
+    if((m=s.match(/^(.+) · (\d+) points$/)))return term(m[1])+' · '+m[2]+' 分';
+    if((m=s.match(/^(\d+) shown · (\d+) pending · (\d+) completed$/)))return '共 '+m[1]+' 条 · 待处理 '+m[2]+' 条 · 已完成 '+m[3]+' 条';
+    if((m=s.match(/^(.+) selected · (\d+) held-out applications · (\d+) synthetic defaults \((.+)\)\.$/)))return '已选'+term(m[1])+' · 留出集共 '+m[2]+' 笔申请 · 模拟违约 '+m[3]+' 笔（'+m[4]+'）';
+    if((m=s.match(/^After (.+) predictions are generated, a zero-mean Gaussian kernel with bandwidth ([\d.]+) /)))return '先用'+(m[1]==='stacked'?'融合模型':term(m[1]))+'生成预测值，再用均值为 0、带宽为 '+m[2]+' 的高斯核平滑风险对数几率的参考分布，最后映射为信用评分。';
+    if(/^[A-Z][a-z]{2} ’25/.test(s))return s.replace(/([A-Z][a-z]{2}) ’25/g,(_,name)=>month(name))
+      .replace(' vs. ',' 与 ').replace('First payment default.','首期逾期率。')
+      .replace(/(\d+) of (\d+) displayed months have both rates\./,'展示的 $2 个月中，有 $1 个月可直接对比。')
+      .replace(' 30+ DPD by month: ','开户批次各月逾期 30 天及以上占比为 ');
+    if(s.includes(' · '))return s.split(' · ').map(term).join(' · ');
+    return s;
+  }
+  // Keep original strings on the rendered nodes, leaving model inputs, option values and imported data intact.
+  const originals=new WeakMap(), attributes=['aria-label','title','data-group'];
+  let chinese=false;
+  function paint(node,key,read,write){
+    const value=read();
+    if(!value?.trim())return;
+    const entries=originals.get(node), prev=entries?.get(key);
+    const original=prev&&value===prev.shown?prev.source:value;
+    let shown=original;
+    if(chinese){
+      const clean=original.trim().replace(/\s+/g,' ');
+      const result=translate(clean);
+      if(result!==clean)shown=original.replace(original.trim(),()=>result);
+    }
+    if(shown!==value){
+      if(!entries) originals.set(node,new Map());
+      originals.get(node).set(key,{source:original,shown});
+      write(shown);
+    }
+  }
+  function render(node){
+    if(node.nodeType===3){
+      paint(node,'text',()=>node.data,s=>node.data=s);
+      return;
+    }
+    if(node.nodeType!==1||node.matches('script,style,noscript,[data-no-translate]'))return;
+    for(const a of attributes)if(node.hasAttribute(a))paint(node,a,()=>node.getAttribute(a),s=>node.setAttribute(a,s));
+    for(const child of node.childNodes)render(child);
+  }
+  const observer=new MutationObserver(records=>{
+    if(!chinese)return;
+    for(const r of records){
+      if(r.type==='characterData')render(r.target);
+      else for(const n of r.addedNodes)render(n);
+    }
+  });
+  const controls=document.querySelectorAll('[data-language]');
+  for(const b of controls)b.addEventListener('click',()=>siteLanguage.select(b.dataset.language));
+  const meta=document.querySelector('meta[name=description]'), englishMeta=meta.content;
+  siteLanguage.subscribe((locale,mode)=>{
+    observer.disconnect();
+    chinese=locale==='zh';
+    document.title=chinese?'董立武 | 风险管理与决策科学作品集':'Liwu Dong | Portfolio';
+    meta.content=chinese?'董立武的信用风险、决策科学与 AI 应用作品集，包含智能体评测、授信审批、逾期监控和欺诈筛查。':englishMeta;
+    render(document.body);
+    for(const b of controls){
+      b.setAttribute('aria-pressed',String(b.dataset.language===mode));
+      b.classList.toggle('current-language',b.dataset.language===locale);
+    }
+    if(chinese)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  });
 })();
 </script>
 </body>
