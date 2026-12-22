@@ -17,17 +17,18 @@ const siteLanguage = (() => {
   const fallback=/^zh(?:-|$)/i.test(navigator.language)?'zh':'en';
   let mode=valid(requested)?requested:read('localStorage',pref);
   if(!valid(mode))mode='auto';
-  let active,listener,lookup;
-  function show(l) {
+  let active,listener,lookup,regionBased=false;
+  function show(l,byRegion=false) {
+    regionBased=byRegion;
     active=l;
     document.documentElement.lang=l==='zh'?'zh-CN':'en';
-    listener?.(l,mode);
+    listener?.(l,mode,regionBased);
   }
   async function apply(force=false) {
     lookup?.abort();
     if(mode!=='auto'){show(mode);return}
     const cached=read('sessionStorage',autoKey);
-    if(!force&&valid(cached)){show(cached);return}
+    if(!force&&valid(cached)){show(cached,true);return}
     show(fallback);
     if(location.protocol!=='https:' || !window.fetch || !window.AbortController)return;
     const req=lookup=new AbortController();
@@ -39,13 +40,13 @@ const siteLanguage = (() => {
       if(req.signal.aborted || mode!=='auto' || !/^[A-Z]{2}$/.test(country) || ['XX','ZZ'].includes(country))return;
       const l=['CN','TW','HK','MO'].includes(country)?'zh':'en';
       save('sessionStorage',autoKey,l);
-      if(active!==l)show(l);
+      show(l,true);
     }catch{/* No location data is needed to use the page. */}
     finally{clearTimeout(timer)}
   }
   apply();
   return {
-    subscribe(fn){listener=fn;fn(active,mode)},
+    subscribe(fn){listener=fn;fn(active,mode,regionBased)},
     select(choice){
       mode=choice;
       save('localStorage',pref,valid(mode)?mode:null);
@@ -970,7 +971,7 @@ html:lang(zh) {font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
 </main>
 <footer>
   <div class="wrap bar"><span>Liwu Dong · Portfolio</span><a href="#main">Back to top</a></div>
-  <p class="wrap lang-note" id="language-note" style="padding-bottom:16px">Automatic language uses an IP region lookup by Country.is. If unavailable, your browser language is used. Manual choices are saved in this browser.</p>
+  <p class="wrap lang-note" id="language-note" style="padding-bottom:16px">Automatic language uses an IP region lookup by Country.is. If unavailable, your browser language is used. Manual choices are saved in this browser. <strong data-no-translate id="language-status"></strong></p>
 </footer>
 <script>
 // Trees fitted offline on the same seeded synthetic training rows used by the demo.
@@ -2380,7 +2381,7 @@ refresh();
     if((m=s.match(/^(?:Evaluation complete\. |Checks restored\. )?ML routing chose (\d+) correct tools\. Business checks fixed (\d+) of (\d+) answer errors\.$/)))
       return (s.startsWith('Evaluation')?'评测完成。':s.startsWith('Checks')?'已重置规则。':'')+'机器学习路由在 '+m[1]+' 道题中选对了工具。业务校验纠正了 '+m[3]+' 个错误答案中的 '+m[2]+' 个。';
     if((m=s.match(/^(\d+)\/12 tools correct$/)))return '工具选对 '+m[1]+'/12';
-    if((m=s.match(/^([FDHR]\d) \/ (.+) \/$/)))return m[1]+' / '+term(m[2])+' /';
+    if((m=s.match(/^([FDHR]\d) \/ (.+)$/)))return m[1]+' / '+term(m[2]);
     if((m=s.match(/^([×!✓]) (.+)$/)))return m[1]+' '+term(m[2]);
     if((m=s.match(/^Custom run added\. (\d+) of 12 cases passed\.$/)))return '已添加自定义结果，12 个案例中有 '+m[1]+' 个通过。';
     if((m=s.match(/^Check ([FDHR]\d) for a missing/)))return '请检查 '+m[1]+' 是否缺失或重复，以及工具名称和答案格式是否正确。';
@@ -2436,7 +2437,7 @@ refresh();
   const controls=document.querySelectorAll('[data-language]');
   for(const b of controls)b.addEventListener('click',()=>siteLanguage.select(b.dataset.language));
   const meta=document.querySelector('meta[name=description]'), englishMeta=meta.content;
-  siteLanguage.subscribe((locale,mode)=>{
+  siteLanguage.subscribe((locale,mode,regionBased)=>{
     observer.disconnect();
     chinese=locale==='zh';
     document.title=chinese?'董立武 | 风险管理与决策科学作品集':'Liwu Dong | Portfolio';
@@ -2446,6 +2447,10 @@ refresh();
       b.setAttribute('aria-pressed',String(b.dataset.language===mode));
       b.classList.toggle('current-language',b.dataset.language===locale);
     }
+    const method=document.querySelector('#language-status');
+    method.textContent=mode!=='auto' ? (chinese?'当前语言由手动选择或链接指定。':'Language set by your selection or link.') :
+      regionBased ? (chinese?'当前语言依据 IP 所在地区选择。':'Selected by IP region.') :
+      (chinese?'当前语言依据浏览器设置选择。':'Using browser language.');
     if(chinese)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   });
 })();
