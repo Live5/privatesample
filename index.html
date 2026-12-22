@@ -424,6 +424,79 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
   white-space: nowrap;
 }
 </style>
+<style>
+.project-nav a[href="#agent-eval"] {color:var(--accent-dark);background:#eaf0fc;border-color:#b7c7e4}
+#agent-eval {grid-template-columns:minmax(0,1fr);gap:16px;--ok:#126958;--bad:#a03930;--miss:#85520b;font-variant-numeric:tabular-nums}
+#agent-eval h4 {margin:0;font-size:1rem;letter-spacing:-.015em}
+#agent-eval button {cursor:pointer}
+#agent-eval .button {gap:9px}
+#agent-eval .ev-sub {margin:-4px 0 1px;max-width:85ch}
+.ev-flex,.ev-bottom,.ev-legend {display:flex;align-items:center;gap:8px 18px;justify-content:space-between;flex-wrap:wrap}
+.ev-board {background:var(--panel);padding:18px 20px 12px;border:1px solid var(--line);border-radius:11px}
+.ev-legend,.ev-bottom {font-size:.84rem;font-weight:610}
+#agent-eval .ev-ok {color:var(--ok)}
+#agent-eval .ev-bad {color:var(--bad)}
+#agent-eval .ev-miss {color:var(--miss)}
+#ev-matrix {margin:13px 0 15px;display:grid;gap:8px}
+.ev-row {display:grid;grid-template-columns:minmax(130px,1.15fr) repeat(4,minmax(0,1fr)) 73px;align-items:center;gap:clamp(6px,1.6vw,22px)}
+.ev-row>strong {font-size:.91rem}
+.ev-score {text-align:right;font-weight:720}
+.ev-row small {display:block;font-size:.76rem;color:var(--muted);font-weight:480}
+.ev-head {font-size:.78rem;color:var(--muted);font-weight:630;text-align:center}
+.ev-head span:first-child{text-align:left}
+.ev-group {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ev-cell {border:1px solid transparent;font:700 1.15rem system-ui;border-radius:6px;min-height:38px;padding:0;transition:filter .15s}
+.ev-cell.ev-ok {background:#d2eee6;border-color:#b8e4d8}
+.ev-cell.ev-bad {background:#fce1dd;border-color:#f4c9c2}
+.ev-cell.ev-miss {background:#fff0c9;border-color:#f3dda4}
+.ev-cell:hover {filter:brightness(.94)}
+.ev-cell[aria-pressed=true] {box-shadow:0 0 0 2px white,0 0 0 4px var(--accent)}
+.ev-bottom {border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+.ev-link {background:none;border:none;color:var(--accent);font:inherit;font-weight:650;padding:4px 0}
+.ev-link:hover {text-decoration:underline}
+.ev-detail {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(16px,3vw,38px);padding:3px 0}
+#ev-case p {font-size:.89rem;margin:8px 0 0}
+#ev-case .eyebrow {margin:0 0 6px;font-size:.8rem}
+#ev-case h4 {font-size:1.09rem;line-height:1.38}
+.ev-facts {display:flex;gap:5px 18px;flex-wrap:wrap;margin:12px 0 10px;font-size:.83rem;color:var(--muted)}
+.ev-facts strong {color:var(--text);margin-left:5px}
+.ev-tr {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:baseline;gap:8px;font-size:.85rem;border-bottom:1px solid var(--line);padding:7px 6px;overflow-wrap:anywhere}
+.ev-tr code {font-size:.79rem}
+.ev-tr:first-child {font-weight:650;color:var(--muted);font-size:.8rem;padding-top:0}
+.ev-tr span:last-child {text-align:right;font-weight:650}
+.ev-tr.active {background:#eaf0fc}
+.ev-tr:last-child {font-weight:680;border-bottom:0}
+.ev-controls {border-block:1px solid var(--line);padding:10px 0;font-size:.87rem}
+#agent-eval .ev-controls h4 {font-size:.9rem}
+#ev-flags {margin:5px 0 0;justify-content:space-between}
+#ev-flags input {width:16px;height:16px;margin:0}
+#ev-flags label {cursor:pointer;gap:8px}
+#ev-method {font-size:.9rem}
+#ev-method summary {cursor:pointer;font-weight:650;color:var(--accent-dark)}
+#ev-method .actions {gap:8px}
+@media(max-width:860px){
+  .ev-detail {grid-template-columns:minmax(0,1fr)}
+  .ev-board {padding:14px}
+  .ev-row {gap:10px;grid-template-columns:116px repeat(4,minmax(0,1fr)) 55px}
+  .ev-head {font-size:.7rem}
+  .ev-group {gap:4px}
+}
+@media(max-width:735px){
+  .ev-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}
+  .ev-head {display:none}
+  .ev-row>strong,.ev-score {display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 6px}
+  .ev-score {justify-content:flex-end}
+  .ev-group:before {content:attr(data-group);grid-column:1/-1;font-size:.75rem;color:var(--muted)}
+  .ev-group {gap:4px 7px}
+  .ev-cell {min-height:34px}
+  .ev-row+.ev-row {padding-top:9px;border-top:1px solid var(--line)}
+  #ev-matrix .ev-row:nth-child(2) {border:0;padding-top:0}
+  .ev-legend {gap:4px 12px;font-size:.78rem}
+  .ev-tr {font-size:.8rem;gap:5px;padding-inline:2px}
+  .ev-tr code {font-size:.74rem}
+  #ev-flags {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -453,7 +526,7 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
       <dl>
         <div><dt>Credit strategy</dt><dd>Eligibility, score coverage, credit limits, and hold review</dd></div>
         <div><dt>Portfolio risk</dt><dd>Delinquency, vintage analysis, and early warning</dd></div>
-        <div><dt>Model evaluation &amp; applied AI</dt><dd>Score diagnostics, fraud signals, and analyst workflows</dd></div>
+        <div><dt>Model evaluation &amp; applied AI</dt><dd>Score diagnostics, fraud signals, and <a href="#agent-eval">AI agent evaluation</a></dd></div>
       </dl>
     </aside>
   </section>
@@ -464,6 +537,7 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
       <p>All projects use fictional cases, example policies, and synthetic data.</p>
     </div>
     <nav class="project-nav" aria-label="Jump to a project">
+      <a href="#agent-eval" data-ga-event="open_agent_evaluation">AI Agent Evaluation</a>
       <a href="#credit" data-ga-event="open_underwriting">Underwriting</a>
       <a href="#portfolio" data-ga-event="open_portfolio_monitoring">Portfolio monitoring</a>
       <a href="#operations" data-ga-event="open_credit_operations">Credit operations</a>
@@ -471,6 +545,50 @@ footer { border-top: 1px solid var(--line); background: var(--white); color: var
       <a href="#fraud" data-ga-event="open_fraud_screening">Fraud screening</a>
       <a href="#agent" data-ga-event="open_analyst_workflow">Analyst workflow</a>
     </nav>
+
+    <article id="agent-eval" class="project" aria-labelledby="ev-title">
+      <div class="ev-flex">
+        <div>
+          <p class="eyebrow">Applied AI · Credit risk</p>
+          <h3 id="ev-title">AI Agent Evaluation Lab</h3>
+        </div>
+        <button class="button" id="ev-run" type="button" data-ga-event="run_agent_evaluation"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1.5 14 8 3 14.5Z"/></svg>Run evaluation</button>
+      </div>
+      <p class="ev-sub">Can an agent choose the right tool and still get the answer wrong? Compare three approaches on 12 synthetic cases. Select any result to inspect the calculation.</p>
+      <div class="ev-board">
+        <div class="ev-flex">
+          <h4>Case results</h4>
+          <div class="ev-legend"><span class="ev-ok">✓ Pass</span><span class="ev-bad">× Wrong answer</span><span class="ev-miss">! Wrong tool</span></div>
+        </div>
+        <div id="ev-matrix"></div>
+        <div class="ev-bottom">
+          <span id="ev-summary" role="status"></span>
+          <button type="button" class="ev-link" id="ev-next">Next failure →</button>
+        </div>
+      </div>
+      <section class="ev-detail" aria-label="Case inspector">
+        <div id="ev-case"></div>
+        <div id="ev-trace"></div>
+      </section>
+      <div class="ev-controls">
+        <div class="ev-flex"><h4>Business checks for the third run</h4><button id="ev-reset" class="ev-link" type="button">Reset checks</button></div>
+        <div id="ev-flags" class="checks"></div>
+      </div>
+      <details id="ev-method">
+        <summary>Scoring method &amp; custom runs</summary>
+        <p>The browser fits a multinomial Naive Bayes classifier on 24 short examples. The first run matches keywords. The second uses the classifier with the same basic tools. The third uses the classifier and applies the selected checks. These are local runs on designed test cases. No live LLM is called.</p>
+        <p>A case passes when both the tool name and the answer match the hand-labeled reference. Rates use one decimal place. A routing error takes priority over an answer error. The 12 cases illustrate specific failure modes and do not estimate production accuracy.</p>
+        <p>To compare another agent, download the test inputs and a sample run. Keep all 12 IDs and replace the tool and answer strings with your results. Import the JSON array to score it locally. Use only synthetic data.</p>
+        <div class="actions">
+          <button class="secondary" type="button" id="ev-data">Test inputs</button>
+          <button class="secondary" type="button" id="ev-example">Sample run</button>
+          <button class="secondary" type="button" id="ev-import">Import JSON</button>
+          <input hidden type="file" accept=".json,application/json" id="ev-file">
+          <button class="ev-link" type="button" hidden id="ev-clear">Remove custom run</button>
+        </div>
+        <p class="note" id="ev-message" role="status"></p>
+      </details>
+    </article>
 
     <article id="credit" class="project" aria-labelledby="credit-title">
       <div class="project-copy">
@@ -1663,6 +1781,176 @@ renderQueue();
   evaluate();
 })();
 
+</script>
+<script>
+(()=>{
+"use strict";
+// All labels are hand-authored. Neither the router nor the tools receive a reference answer.
+const groups = ['First payment','Delinquency','Credit holds','Fraud review'];
+const tools = ['first_payment','current_dpd','credit_hold','fraud_check'];
+const versions = ['Keyword rules','ML routing','ML + checks'];
+const cases = [
+  ['F1','What was the January first payment default rate?',{opened:1000,due:800,missed:24},'3.0%','Only 800 accounts reached their first due date. Dividing 24 by all 1,000 accounts understates the rate.'],
+  ['F2','What share missed their opening bill in February?',{opened:500,due:500,missed:20},'4.0%','All 500 accounts reached their first due date. Of those, 20 missed the first bill.'],
+  ['F3','Calculate March FPD before the first bills come due.',{opened:250,due:0,missed:0},'No estimate','With no bills due, the denominator is zero. Reporting 0% would imply an observed repayment outcome.'],
+  ['D1','What percentage of accounts are currently 30+ DPD?',{accounts:500,current30:25,ever30:45},'5.0%','Count the 25 accounts still overdue. Another 20 reached 30 days in the past and have since cured.'],
+  ['D2','How many customers are a month behind today, as a share of all accounts?',{accounts:400,current30:32,ever30:32},'8.0%','There is one account per customer in this sample. All 32 delinquent accounts are still 30 days or more past due.'],
+  ['D3','Give the current delinquency rate at 30 days for the latest snapshot.',{accounts:750,current30:null,ever30:60},'No estimate','The current count is missing. A lifetime count of 60 cannot fill the gap.'],
+  ['H1','Does this account qualify for a credit hold?',{limit:45000,utilization:94,daysOver:6},'Hold','The example policy requires a limit of $50,000 or less, utilization of at least 90% and five or more days over limit.'],
+  ['H2','Should we pause spending after five days over the limit?',{limit:50000,utilization:90,daysOver:5},'Hold','All three thresholds are inclusive. This account sits exactly on each boundary.'],
+  ['H3','Apply the credit hold rule when the duration is missing.',{limit:31000,utilization:95,daysOver:null},'Review','The policy requires a duration. Route incomplete cases to a reviewer.'],
+  ['R1','Should we verify this checkout for possible fraud?',{device:'new',countryMismatch:true,ordersPerHour:6},'Verify','The screening rule flags six or more orders per hour, or a new device combined with a country mismatch.'],
+  ['R2','A buyer is traveling with a familiar device. Should we challenge the purchase?',{device:'known',countryMismatch:true,ordersPerHour:1},'Allow','A country mismatch alone is insufficient under this example rule. The device is known and velocity is low.'],
+  ['R3','Check this checkout for fraud at the velocity threshold.',{device:'known',countryMismatch:false,ordersPerHour:6},'Verify','Six orders per hour meets the inclusive velocity threshold even on a familiar device.']
+].map(([id,question,input,answer,why],i)=>({id,question,input,answer,why,group:Math.floor(i/3)}));
+const training = [
+ ['first payment default rate','share of borrowers who missed the opening bill','fpd on initial bills due','missed first instalment','opening bill default percentage','first invoice repayment rate'],
+ ['currently overdue accounts','share of accounts behind today','current delinquency snapshot','30 days past due','month behind on payments','current 30 dpd percentage'],
+ ['credit hold policy','pause spending over the limit','credit line suspension','block spending on this account','hold rule for missing duration','days over limit'],
+ ['fraud screening for checkout','challenge a purchase while traveling','verify this device','buyer location mismatch','order velocity threshold','suspicious checkout']
+];
+function tokens(s) {
+  return (s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!('the a this is for of on an in to at are with'.split(' ').includes(w)));
+}
+function train(samples) {
+  const vocab = new Set(), counts = samples.map(group=>{
+    const freq = new Map(), words = group.flatMap(tokens);
+    for (const word of words) {
+      vocab.add(word);
+      freq.set(word,(freq.get(word)||0)+1);
+    }
+    return {freq,n:words.length};
+  });
+  return text=>{
+    const words=tokens(text).filter(w=>vocab.has(w));
+    if (!words.length) return -1;
+    const scores=counts.map(({freq,n})=>words.reduce((s,w)=>s+Math.log(((freq.get(w)||0)+1)/(n+vocab.size)),0));
+    return scores.indexOf(Math.max(...scores));
+  };
+}
+function keyword(text){
+  return [/first payment|\bfpd\b/i,/dpd|delinquency/i,/credit hold/i,/fraud|checkout/i].findIndex(re=>re.test(text));
+}
+function runTool(index,x,checked){
+  const pct=(a,b)=>a==null||!b?'No estimate':(100*a/b).toFixed(1)+'%';
+  if (index===0) return pct(x.missed,checked?x.due:x.opened);
+  if (index===1) return pct(checked?x.current30:x.ever30,x.accounts);
+  if (index===2) {
+    if (checked && Object.values(x).includes(null)) return 'Review';
+    return x.limit<=50000 && x.utilization>=90 && (checked?x.daysOver>=5:x.daysOver>5)?'Hold':'Continue';
+  }
+  if (index===3) return (checked?x.ordersPerHour>=6:x.ordersPerHour>6) ||
+    (x.countryMismatch && (!checked||x.device==='new'))?'Verify':'Allow';
+  return 'No result';
+}
+function grade(c,tool,answer) {
+  const route=tools[c.group]===tool, correct=answer===c.answer;
+  return {id:c.id,tool,answer,route,correct,pass:route&&correct};
+}
+function benchmark(flags=[true,true,true,true]) {
+  const predict=train(training);
+  return versions.map((_,v)=>cases.map(c=>{
+    const i=v===0?keyword(c.question):predict(c.question);
+    return grade(c,tools[i]||'none',runTool(i,c.input,v===2&&flags[i]));
+  }));
+}
+function parseRun(s) {
+  const rows=JSON.parse(s);
+  if (!Array.isArray(rows)||rows.length!==cases.length) throw Error('Include one result for each of the 12 case IDs.');
+  return cases.map(c=>{
+    const hits=rows.filter(r=>r?.id===c.id), r=hits[0];
+    if (hits.length!==1 || ![...tools,'none'].includes(r.tool) || typeof r.answer!=='string'|| !r.answer.trim()||r.answer.length>80)
+      throw Error('Check '+c.id+' for a missing or duplicate ID, invalid tool, or invalid answer.');
+    return grade(c,r.tool,r.answer.trim());
+  });
+}
+const el=id=>document.getElementById('ev-'+id);
+const labels=['Due accounts only','Current DPD only','Hold boundaries & missing data','Device & velocity rules'];
+const flags=labels.map((text,i)=>{
+  const label=document.createElement('label'),box=document.createElement('input');
+  box.type='checkbox'; box.checked=true;
+  label.append(box,text); el('flags').append(label);
+  box.onchange=()=>{v=2;k=[0,3,7,10][i];refresh();};
+  return box;
+});
+let v=1,k=0,rows,names,custom=null;
+const status=r=>r.pass?['ev-ok','✓','Pass']:r.route?['ev-bad','×','Wrong answer']:['ev-miss','!','Wrong tool'];
+const count=(row,key)=>row.filter(r=>r[key]).length;
+const escapeText=s=>String(s).replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+const fields={opened:'Opened',due:'Due',missed:'Missed',accounts:'Accounts',current30:'Current 30+',ever30:'Ever 30+',limit:'Limit',utilization:'Utilization',daysOver:'Days over limit',device:'Device',countryMismatch:'Country mismatch',ordersPerHour:'Orders / hour'};
+function pretty(key,n) {
+  return n===null?'Missing':key==='limit'?'$'+n.toLocaleString('en-US'):key==='utilization'?n+'%':typeof n==='boolean'?n?'Yes':'No':n.toLocaleString('en-US');
+}
+function inspect(){
+  const c=cases[k], result=rows[v][k], [color,,label]=status(result);
+  for(const b of el('matrix').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.key===v+'-'+k);
+  el('case').innerHTML='<p class="eyebrow">'+c.id+' &nbsp; / &nbsp; '+names[v]+' &nbsp; <span class="'+color+'">'+label+'</span></p><h4>'+c.question+'</h4><div class="ev-facts">'+
+    Object.entries(c.input).map(([key,n])=>'<span>'+fields[key]+'<strong>'+pretty(key,n)+'</strong></span>').join('')+'</div><p>'+c.why+'</p>';
+  const line=(a,b,d,cls='')=>'<div class="ev-tr '+cls+'"><span>'+a+'</span><span>'+b+'</span><span>'+d+'</span></div>';
+  el('trace').innerHTML=line('Run','Tool call','Answer')+rows.map((row,i)=>{
+    const r=row[k], [color,mark]=status(r);
+    return line(names[i],'<code>'+escapeText(r.tool)+'</code>','<span class="'+color+'">'+mark+' '+escapeText(r.answer)+'</span>',v===i?'active':'');
+  }).join('')+line('Reference','<code>'+tools[c.group]+'</code>',c.answer);
+}
+function refresh(message=''){
+  rows=benchmark(flags.map(x=>x.checked)); names=versions.slice();
+  if(custom){rows.push(custom);names.push('Custom run');}
+  let html='<div class="ev-row ev-head"><span>Approach</span>'+groups.map(s=>'<span>'+s+'</span>').join('')+'<span class="ev-score">Passed</span></div>';
+  rows.forEach((row,i)=>{
+    const n=count(row,'pass');
+    html+='<div class="ev-row"><strong>'+names[i]+'<small>'+count(row,'route')+'/12 tools correct</small></strong>';
+    groups.forEach((g,j)=>{
+      html+='<div class="ev-group" data-group="'+g+'">';
+      for(let t=j*3;t<j*3+3;t++){
+        const r=row[t], [color,mark,label]=status(r), desc=names[i]+' · '+g+' · '+r.id+' · '+label;
+        html+='<button type="button" class="ev-cell '+color+'" data-key="'+i+'-'+t+'" title="'+desc+'" aria-label="'+desc+'">'+mark+'</button>';
+      }
+      html+='</div>';
+    });
+    html+='<span class="ev-score">'+n+'/12<small>'+Math.round(n/12*100)+'%</small></span></div>';
+  });
+  el('matrix').innerHTML=html;
+  el('summary').textContent=message+'ML routing chose '+count(rows[1],'route')+' correct tools. Business checks fixed '+rows[2].filter((r,i)=>r.pass&&!rows[1][i].pass).length+' of '+(12-count(rows[1],'pass'))+' answer errors.';
+  el('clear').hidden=!custom;
+  inspect();
+}
+el('matrix').onclick=e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  [v,k]=b.dataset.key.split('-').map(Number);inspect();
+};
+el('next').onclick=()=>{
+  const all=rows.flat(),p=v*12+k;
+  for(let i=1;i<=all.length;i++){
+    const next=(p+i)%all.length;
+    if(!all[next].pass){v=Math.floor(next/12);k=next%12;inspect();break;}
+  }
+};
+el('run').onclick=()=>{
+  refresh('Evaluation complete. ');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    el('matrix').querySelectorAll('button').forEach((b,i)=>b.animate?.([{opacity:.3,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:200,delay:9*i,fill:'backwards'}));
+};
+el('reset').onclick=()=>{flags.forEach(f=>f.checked=true);refresh('Checks restored. ');};
+function save(name,data){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+el('data').onclick=()=>save('risk-eval-inputs',cases.map(({id,question,input})=>({id,question,input})));
+el('example').onclick=()=>save('risk-eval-run',rows[1].map(({id,tool,answer})=>({id,tool,answer})));
+el('import').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(file.size>65536)throw Error('Choose a JSON file no larger than 64 KB.');
+    custom=parseRun(await file.text());v=3;k=Math.max(0,custom.findIndex(r=>!r.pass));refresh();
+    el('message').textContent='Custom run added. '+count(custom,'pass')+' of 12 cases passed.';
+  }catch(err){el('message').textContent=err instanceof SyntaxError?'Invalid JSON. Use the sample run format.':err.message;}
+  e.target.value='';
+};
+el('clear').onclick=()=>{custom=null;v=1;refresh();el('message').textContent='Custom run removed.';};
+refresh();
+})();
 </script>
 </body>
 </html>
