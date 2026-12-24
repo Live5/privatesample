@@ -580,6 +580,53 @@ html:lang(zh) #agent-eval #ev-title {font-family:Georgia,serif;font-weight:500;l
 :lang(zh) .ev-row>strong {font-size:.88rem}
 :lang(zh) .ev-tr {overflow-wrap:anywhere}
 </style>
+<style>
+#open-source {scroll-margin-top:20px;margin-bottom:clamp(40px,5vw,64px)}
+#open-source .section-head {align-items:baseline;flex-wrap:wrap}
+#open-source .section-head p {font-size:.91rem}
+.oss-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.oss-card {--ink:var(--accent);--wash:#eef3ff;--bar:#839fe4;display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:18px;background:white;border-radius:15px;border:1px solid var(--line);padding:clamp(18px,2.4vw,29px);min-width:0;scroll-margin-top:15px}
+#riskstudio-project {--ink:#126b61;--wash:#eaf7f4;--bar:#82c4b9}
+.oss-card p,.oss-card ul,.oss-card h4,.oss-card figure {margin:0}
+.oss-card .oss-type {font:650 .8rem/1.5 system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;gap:9px}
+.oss-type svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.oss-card h3 {font:500 clamp(1.72rem,2.75vw,2.3rem)/1.16 Georgia,serif;letter-spacing:-.035em;margin:13px 0 10px}
+.oss-card p {font-size:.95rem;line-height:1.65}
+.oss-list h4 {font-size:.93rem;margin-bottom:6px}
+.oss-list li {font-size:.88rem;margin-block:4px;line-height:1.55;color:var(--muted)}
+.oss-list ul {padding-left:18px}
+.oss-list li::marker {color:var(--ink)}
+.oss-card .oss-case {background:var(--wash);border-radius:10px;padding:16px 18px;font-variant-numeric:tabular-nums}
+.oss-case figcaption {font-size:.84rem;font-weight:690;color:var(--ink)}
+.oss-value,.oss-line,.oss-links,.studio-toolbar {display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.oss-value {justify-content:start;align-items:baseline;color:var(--ink);font-weight:620;font-size:.88rem}
+.oss-value b {font-size:clamp(1.52rem,2.3vw,1.85rem);letter-spacing:-.03em}
+.oss-bar,.oss-scenario {height:10px;margin:8px 0 13px;border-radius:3px;overflow:hidden}
+.oss-bar {background:var(--bar)}
+.oss-case i {background:var(--ink);height:100%;display:block}
+.oss-scenario {display:grid;grid-template-rows:4px 4px;gap:2px}
+.oss-scenario i:first-child {background:var(--bar)}
+.oss-line {font-size:.87rem;padding:2px 0}
+.oss-line strong {white-space:nowrap}
+.oss-case p {font-size:.8rem;border-top:1px solid #18345320;margin-top:10px;padding-top:9px}
+.oss-links a {text-decoration:none;font-size:.92rem;font-weight:680;overflow-wrap:anywhere;min-width:0}
+.oss-links small {display:block;color:var(--muted);font-weight:480;font-size:.8rem}
+.oss-links a:hover span {text-decoration:underline}
+.oss-links a.button {background:var(--ink);padding:8px 16px}
+.oss-links a.button:hover {background:#085146}
+#studio-modal {border:0;border-radius:14px;width:min(1160px,96vw);max-width:none;height:93vh;height:93dvh;max-height:none;padding:0;background:#f3f6f8;color:var(--text);box-shadow:0 14px 60px #11213c33}
+#studio-modal[open] {display:flex;flex-direction:column}
+#studio-modal::backdrop {background:rgba(11,25,49,.6)}
+body:has(#studio-modal[open]){overflow:hidden}
+.studio-toolbar {background:#102c3c;color:white;padding:9px 20px;font:650 1rem system-ui}
+.studio-toolbar button {font:600 .9rem system-ui;color:white;cursor:pointer;background:transparent;border:1px solid #ffffff85;padding:8px 14px;border-radius:7px}
+.studio-toolbar button:hover {background:#245366}
+#studio-frame {width:100%;flex:1;min-height:0;border:none}
+@supports not (grid-template-rows:subgrid){.oss-card{grid-template-rows:auto auto 1fr auto}}
+@media(max-width:825px){.oss-pair{grid-template-columns:1fr}.oss-card{grid-template-rows:auto;grid-row:auto}.oss-links{row-gap:12px}#studio-modal{width:100vw;height:100vh;height:100dvh;border-radius:0}}
+@media(max-width:980px){.site-header nav{gap:12px}.site-header .bar{column-gap:10px}}
+@media(max-width:440px){.oss-card .oss-case{padding:14px}.site-header nav a{font-size:.85rem}.site-header nav{gap:8px}.oss-card h3{font-size:1.68rem}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -588,6 +635,7 @@ html:lang(zh) #agent-eval #ev-title {font-family:Georgia,serif;font-weight:500;l
     <a class="brand" href="#main"><span aria-hidden="true">LD</span> Liwu Dong</a>
     <nav aria-label="Main navigation">
       <a href="#profile" data-ga-event="view_about">About</a>
+      <a href="#open-source" data-ga-event="view_open_source">Open Source</a>
       <a href="#projects" data-ga-event="view_projects">Projects</a>
       <a href="https://www.linkedin.com/in/liwu-dong-b9971a255/" data-ga-event="open_linkedin">LinkedIn</a>
     </nav>
@@ -605,7 +653,7 @@ html:lang(zh) #agent-eval #ev-title {font-family:Georgia,serif;font-weight:500;l
       <p class="role">Risk &amp; Decision Science</p>
       <p class="intro">I work on commercial credit decisions, portfolio monitoring, and credit operations. My background in credit strategy and risk analytics includes experience at TreviPay and JD Technology. This portfolio shows how I approach application reviews, account holds, and model evaluation.</p>
       <div class="actions">
-        <a class="button" href="#projects" data-ga-event="view_projects">View projects</a>
+        <a class="button" href="#open-source" data-ga-event="view_projects">View projects</a>
         <a class="secondary" href="https://www.linkedin.com/in/liwu-dong-b9971a255/" data-ga-event="open_linkedin">Connect on LinkedIn</a>
       </div>
     </div>
@@ -619,10 +667,75 @@ html:lang(zh) #agent-eval #ev-title {font-family:Georgia,serif;font-weight:500;l
     </aside>
   </section>
 
+  <section id="open-source" aria-labelledby="oss-title">
+    <div class="section-head">
+      <h2 id="oss-title">Open Source Projects</h2>
+      <p>All projects use fictional data modeled on business scenarios.</p>
+    </div>
+    <div class="oss-pair">
+      <section class="oss-card" id="credit-risk-workflow" aria-labelledby="oss-credit">
+        <div class="oss-head">
+          <p class="oss-type"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>Agent Skill · Python · Risk Analytics · Model Validation</p>
+          <h3 id="oss-credit" lang="en">Credit Risk Workflow</h3>
+          <p>A Codex skill for credit portfolio analysis and PD modelling. It standardises metric definitions and data quality checks across risk attribution, feature engineering, model development and validation.</p>
+        </div>
+        <div class="oss-list">
+          <h4>Core capabilities</h4>
+          <ul>
+            <li>FPD, DPD and Vintage analysis with portfolio mix attribution</li>
+            <li>Behavioural PD modelling and champion–challenger comparison</li>
+            <li>Out-of-time validation, probability calibration and stability checks</li>
+          </ul>
+        </div>
+        <figure class="oss-case">
+          <figcaption>FPD7 Attribution</figcaption>
+          <div class="oss-value"><b>2.0% → 3.0%</b><span>FPD7</span></div>
+          <div class="oss-bar" aria-hidden="true"><i style="width:80%"></i></div>
+          <div class="oss-line"><span>Customer mix shift</span><strong>+0.8 pp</strong></div>
+          <div class="oss-line"><span>Within-segment change</span><strong>+0.2 pp</strong></div>
+          <p>At the prior customer mix, FPD7 would have been 2.2%.</p>
+        </figure>
+        <div class="oss-links">
+          <a href="https://github.com/Live5/credit-risk-workflow" data-ga-event="github_credit_risk_workflow" target="_blank" rel="noopener noreferrer"><span>View on GitHub ↗</span><small>github.com/Live5/credit-risk-workflow</small></a>
+        </div>
+      </section>
+      <section class="oss-card" id="riskstudio-project" aria-labelledby="oss-studio">
+        <div class="oss-head">
+          <p class="oss-type"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-5m6 5V6m6 10V9"/></svg>Risk Modelling · Machine Learning · IFRS 9 · Credit Risk</p>
+          <h3 id="oss-studio" lang="en">RiskStudio</h3>
+          <p>An interactive workbench for behavioural PD modelling, out-of-time validation and IFRS 9 scenario analysis. Vary the features, scenario weights and risk parameters to measure changes in model performance and expected credit loss.</p>
+        </div>
+        <div class="oss-list">
+          <h4>Core capabilities</h4>
+          <ul>
+            <li>PD modelling and feature selection</li>
+            <li>AUC, KS, Brier score and observed-to-expected defaults</li>
+            <li>IFRS 9 Stage 1 and Stage 2 allocation and ECL sensitivity</li>
+          </ul>
+        </div>
+        <figure class="oss-case">
+          <figcaption>IFRS 9 Scenario Analysis</figcaption>
+          <div class="oss-value"><b>+19.5%</b><span>Weighted ECL</span></div>
+          <div class="oss-scenario" aria-hidden="true"><i style="width:83.65%"></i><i></i></div>
+          <div class="oss-line"><span>Downside weight</span><strong>20% → 50%</strong></div>
+          <div class="oss-line"><span>Stage 2 loans</span><strong>755 → 927</strong></div>
+          <p>Full model, 45% LGD and a 2× SICR threshold. Only the scenario weights change.</p>
+        </figure>
+        <div class="oss-links">
+          <a href="https://github.com/Live5/RiskStudio" data-ga-event="github_riskstudio" target="_blank" rel="noopener noreferrer"><span>View on GitHub ↗</span><small>github.com/Live5/RiskStudio</small></a>
+          <a class="button" href="#riskstudio" id="open-studio" data-ga-event="open_riskstudio_demo" aria-haspopup="dialog">Live Demo →</a>
+        </div>
+      </section>
+    </div>
+  </section>
+  <dialog id="studio-modal" aria-label="RiskStudio" aria-modal="true">
+    <div class="studio-toolbar"><span>RiskStudio · v0.1</span><button type="button" id="close-studio" autofocus>Close ×</button></div>
+    <iframe title="RiskStudio" id="studio-frame" sandbox="allow-scripts allow-downloads"></iframe>
+  </dialog>
+
   <section id="projects" aria-labelledby="projects-title">
     <div class="section-head">
       <h2 id="projects-title">Selected projects</h2>
-      <p>All projects use fictional data modeled on business scenarios.</p>
     </div>
     <nav class="project-nav" aria-label="Jump to a project">
       <a href="#agent-eval" data-ga-event="open_agent_evaluation">AI Agent Evaluation</a>
@@ -2041,6 +2154,7 @@ el('clear').onclick=()=>{custom=null;v=1;refresh();el('message').textContent='Cu
 refresh();
 })();
 </script>
+<script type="application/json" id="studio-app">{"en": "\u003c!doctype html>\n\u003chtml lang=\"en\">\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>RiskStudio · Credit risk lab\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#162d41;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}\nheader{background:#102c3c;color:white}main,header div{max-width:1140px;margin:auto;padding:24px}\nheader div,.row{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}\nheader b{font-size:23px;letter-spacing:-1px}header span{color:#87e7ce;font-size:13px}\nh1{font-size:clamp(24px,4vw,36px);letter-spacing:-1.2px;margin:4px 0}h2{font-size:18px;margin:0 0 10px}\np{margin:5px 0;color:#506779}small,label{color:#597184;font-size:13px}\nbutton,select{font:inherit;background:#fff;border:1px solid #ccd9df;padding:9px 14px;border-radius:7px;color:#163e53;cursor:pointer}\nbutton:hover{border-color:#08745f}#run{color:white;background:#08745f;border-color:#08745f}\nsection,article{background:white;padding:20px;border:1px solid #dbe4e9;border-radius:12px;min-width:0}\nsection{margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}\n.cards{grid-template-columns:repeat(4,1fr)}strong{display:block;font-size:29px;letter-spacing:-.8px}\ntable{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 4px;text-align:right;border-bottom:1px solid #eaf0f3}th{font-weight:500;color:#546c7d}th:first-child,td:first-child{text-align:left}\ninput,select{display:block;margin:7px 0;accent-color:#08745f}input{width:170px}output{color:#08745f;font-weight:700}\n.scroll{overflow:auto}svg{display:block;width:100%}details{margin:18px 0}summary{cursor:pointer;font-weight:600}\nmark{background:#e2f6ee;color:#076654;border-radius:5px;padding:4px 8px;font-size:12px}footer{margin:22px 0;color:#5b7180;font-size:13px}\n@media(max-width:780px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}main,header div{padding:15px}article,section{padding:13px}strong{font-size:23px}input{width:138px}}\n\nmain {padding-top:14px}\nsection.row {gap:12px}\nh1{font-size:clamp(20px,3.2vw,30px)}\n.presets {display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n.presets button {font-size:.87rem;font-weight:600;color:#076654}\n.presets button:hover {background:#e0f3ed}\n@media(max-width:500px){.cards strong{font-size:clamp(16px,5vw,22px)}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cards article{padding:10px}input,select{max-width:100%}label{max-width:100%}.scroll table{white-space:nowrap}.presets small{width:100%}}\n\u003c/style>\n\n\u003cmain>\n\u003cdiv class=\"row\">\u003cdiv>\u003ch1>Credit risk workbench\u003c/h1>\u003cp>12-month behavioural PD &nbsp; / &nbsp; Out-of-time validation &nbsp; / &nbsp; IFRS 9 sandbox\u003c/p>\u003c/div>\u003cbutton id=\"save\">Export run ↓\u003c/button>\u003c/div>\n\u003csection class=\"row\">\n\u003clabel>Model features\u003cselect id=\"model\">\u003coption value=\"4\">Full behavioural\u003c/option>\u003coption value=\"2\">DPD + utilisation\u003c/option>\u003c/select>\u003c/label>\n\u003clabel>Downside weight · \u003coutput id=\"weightText\">\u003c/output>\u003cinput id=\"weight\" type=\"range\" min=\"0\" max=\"80\" value=\"20\" step=\"5\">\u003c/label>\n\u003clabel>LGD · \u003coutput id=\"lgdText\">\u003c/output>\u003cinput id=\"lgd\" type=\"range\" min=\"10\" max=\"90\" value=\"45\" step=\"5\">\u003c/label>\n\u003clabel>SICR ratio · \u003coutput id=\"ratioText\">\u003c/output>\u003cinput id=\"ratio\" type=\"range\" min=\"1.5\" max=\"4\" step=\".25\" value=\"2\">\u003c/label>\n\u003cbutton id=\"run\">Run analysis →\u003c/button>\u003c/section>\n\u003cdiv class=\"presets\">\u003csmall>Replay downside weights\u003c/small>\u003cbutton id=\"baseline\">Baseline · 20%\u003c/button>\u003cbutton id=\"stress\">Stress · 50%\u003c/button>\u003c/div>\n\u003cdiv id=\"result\" aria-live=\"polite\">\u003c/div>\n\u003cfooter>Research demo · Entirely synthetic loans · All calculations run in this browser. No personal data or API calls. For education only. Not intended for lending or financial reporting.\u003c/footer>\n\u003c/main>\n\u003cscript>\n// Each snapshot contains independent performing loans with 36 months remaining.\nconst sigmoid = z => 1/(1+Math.exp(-z));\nconst sum = a => a.reduce((s,v)=>s+v,0);\nconst mean = a => sum(a)/a.length;\nconst dot = (x,b) => sum(b.map((v,i)=>v*x[i]));\nconst names = ['Intercept','Current DPD / 30','Utilisation (centred)','Missed payments / 2','Score decline / 50'];\nfunction sample(seed,n,shift){\n  const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;\n  return Array.from({length:n},()=>{\n    const u=rand(), dpd=rand()\u003c.76?0:1+Math.floor(rand()*59);\n    const missed=Math.floor(rand()**3*5), decline=Math.round(120*rand()-50);\n    const x=[1,dpd/30,2*u-1,missed/2,decline/50];\n    const original=sigmoid(-3.65+1.05*x[2]);\n    const p=sigmoid(dot(x,[-4.05+shift,1.22,1.05,.65,.55]));\n    return {x,dpd,original,ead:Math.round(2000+rand()*23000),y:Number(rand()\u003cp)};\n  });\n}\n// Batch gradient descent on logistic loss. Only development rows enter this function.\nfunction fit(rows,k){\n  const b=Array(k+1).fill(0);\n  b[0]=-3;\n  for(let t=0;t\u003c240;t++){\n    const g=b.map(()=>0);\n    for(const r of rows){\n      let z=0;\n      for(let j=0;j\u003cb.length;j++) z+=r.x[j]*b[j];\n      const error=sigmoid(z)-r.y;\n      for(let j=0;j\u003cb.length;j++) g[j]+=error*r.x[j];\n    }\n    for(let j=0;j\u003cb.length;j++) b[j]-=1.8*g[j]/rows.length;\n  }\n  return b;\n}\nfunction evaluate(rows){\n  const a=rows.slice().sort((l,r)=>l.p-r.p);\n  const bad=sum(a.map(r=>r.y)),good=a.length-bad;\n  if(!bad||!good) throw Error('Both outcome classes required');\n  let i=0,pos=0,neg=0,wins=0,ks=0;\n  while(i\u003ca.length){\n    let j=i,b=0;\n    while(j\u003ca.length&&a[j].p===a[i].p) b+=a[j++].y;\n    const g=j-i-b;\n    wins+=b*(neg+g/2);\n    pos+=b;neg+=g;\n    ks=Math.max(ks,Math.abs(pos/bad-neg/good));i=j;\n  }\n  const pd=mean(a.map(r=>r.p));\n  return {n:a.length,defaults:bad,rate:bad/a.length,pd,auc:wins/(bad*good),ks,\n    oe:bad/(a.length*pd),brier:mean(a.map(r=>(r.p-r.y)**2))};\n}\n// Annual default buckets. Fixed balance, bullet maturity and year-end losses.\nfunction curve(q){\n  let survival=1;\n  return [1,2,3].map(year=>{\n    const marginal=survival*q;\n    survival*=1-q;\n    return {year,marginal,cumulative:1-survival};\n  });\n}\nfunction impair(rows,down,lgd,ratio){\n  const stages=[1,2].map(stage=>({stage,n:0,ead:0,ecl:0}));\n  const scenarios=[['Upside',.2,.75],['Base',.8-down,1],['Downside',down,1.8]]\n    .map(([name,weight,odds])=>({name,weight,odds,ecl:0,pd:[0,0,0]}));\n  for(const r of rows){\n    const paths=scenarios.map(s=>curve(r.p*s.odds/(1-r.p+r.p*s.odds)));\n    const lifetime=sum(paths.map((c,i)=>c[2].cumulative*scenarios[i].weight));\n    const sicr=r.dpd>30 || lifetime>=ratio*curve(r.original)[2].cumulative;\n    const group=stages[Number(sicr)];\n    group.n++;group.ead+=r.ead;\n    scenarios.forEach((s,i)=>{\n      paths[i].forEach(({year,marginal,cumulative})=>{\n        s.pd[year-1]+=cumulative/rows.length;\n        if(!sicr&&year>1)return;\n        const loss=r.ead*lgd*marginal/1.05**year;\n        group.ecl+=loss*s.weight;s.ecl+=loss;\n      });\n    });\n  }\n  return {stages,scenarios,ecl:sum(stages.map(s=>s.ecl))};\n}\nfunction experiment(k,down,lgd,ratio){\n  const train=sample(41,6000,0),test=sample(73,3000,.12);\n  const b=fit(train,k);\n  for(const r of train.concat(test))r.p=sigmoid(dot(r.x,b));\n  const ordered=test.slice().sort((a,b)=>a.p-b.p);\n  const bands=Array.from({length:5},(_,i)=>{\n    const rows=ordered.slice(i*600,i*600+600);\n    return {band:i+1,n:rows.length,pd:mean(rows.map(r=>r.p)),rate:mean(rows.map(r=>r.y))};\n  });\n  return {version:'0.1',synthetic:true,inputs:{k,down,lgd,ratio,eir:.05,years:3,seeds:[41,73]},\n    coefficients:b.map((value,i)=>[names[i],value]),development:evaluate(train),oot:evaluate(test),bands,\n    impairment:impair(test,down,lgd,ratio)};\n}\n\u003c/script>\n\u003cscript>\nconst el=id=>document.getElementById(id);\nconst pct=x=>(100*x).toFixed(2)+'%';\nconst cash=x=>'$'+Math.round(x).toLocaleString('en-US');\nconst table=(headers,rows)=>'\u003cdiv class=\"scroll\">\u003ctable>\u003cthead>\u003ctr>'+headers.map(h=>'\u003cth>'+h+'\u003c/th>').join('')+'\u003c/tr>\u003c/thead>\u003ctbody>'+rows.map(row=>'\u003ctr>'+row.map(v=>'\u003ctd>'+v+'\u003c/td>').join('')+'\u003c/tr>').join('')+'\u003c/tbody>\u003c/table>\u003c/div>';\nfunction chart(bands){\n  const ceiling=Math.max(...bands.map(r=>Math.max(r.rate,r.pd)))*1.15;\n  let svg='\u003csvg viewBox=\"0 0 460 203\" role=\"img\" aria-label=\"Average PD and observed default rate by ascending score quintile\">';\n  bands.forEach((b,i)=>{\n    const x=14+i*90;\n    [b.pd,b.rate].forEach((v,j)=>{\n      const h=144*v/ceiling;\n      svg+='\u003crect x=\"'+(x+32*j)+'\" y=\"'+(170-h)+'\" width=\"28\" height=\"'+h+'\" rx=\"3\" fill=\"'+(j?'#143f60':'#0d997f')+'\">\u003ctitle>'+pct(v)+'\u003c/title>\u003c/rect>';\n    });\n    svg+='\u003ctext text-anchor=\"middle\" x=\"'+(x+30)+'\" y=\"193\" fill=\"#506779\">Q'+(i+1)+'\u003c/text>';\n    svg+='\u003ctext text-anchor=\"middle\" font-size=\"13\" x=\"'+(x+30)+'\" y=\"'+(160-Math.max(b.pd,b.rate)*144/ceiling)+'\">'+pct(b.rate)+'\u003c/text>';\n  });\n  return svg+'\u003c/svg>';\n}\nlet report;\nfunction render(){\n  const k=+el('model').value,d=+el('weight').value/100,l=+el('lgd').value/100,r=+el('ratio').value;\n  report=experiment(k,d,l,r);\n  const {oot:o,development:t,impairment:m,bands,coefficients}=report;\n  if(Math.abs(m.ecl-sum(m.scenarios.map(s=>s.weight*s.ecl)))>.01)throw Error(\"ECL totals disagree\");\n  const card=(title,value,hint)=>`\u003carticle>\u003csmall>${title}\u003c/small>\u003cstrong>${value}\u003c/strong>\u003csmall>${hint}\u003c/small>\u003c/article>`;\n  el('result').innerHTML=`\n  \u003cdiv class=\"grid cards\">\n  ${card('Observed default rate',pct(o.rate),o.defaults+' / 3,000 OOT loans')}\n  ${card('Mean 12M PD',pct(o.pd),'O/E '+o.oe.toFixed(3))}\n  ${card('Stage 2 share',pct(m.stages[1].n/o.n),m.stages[1].n+' loans')}\n  ${card('Weighted ECL',cash(m.ecl),pct(m.ecl/sum(m.stages.map(s=>s.ead)))+' of exposure')}\n  \u003c/div>\n  \u003cdiv class=\"grid\">\u003carticle>\u003ch2>01 &nbsp; Default rate by risk band\u003c/h2>\n  \u003csmall>\u003cspan style=\"color:#08745f\">■ Predicted PD\u003c/span>　\u003cspan style=\"color:#143f60\">■ Observed\u003c/span>　600 loans per band\u003c/small>\n  ${chart(bands)}\n  \u003cp>The highest-risk fifth accounts for ${pct(bands[4].rate*600/o.defaults)} of observed defaults.\u003c/p>\u003c/article>\n  \u003carticle>\u003ch2>02 &nbsp; Logistic regression\u003c/h2>\n  ${table(['Metric','Dev · Dec 2022','OOT · Dec 2024'],[['Loans',t.n,o.n],...['auc','ks','brier','oe'].map(key=>[key==='oe'?'O/E':key.toUpperCase(),t[key].toFixed(4),o[key].toFixed(4)])])}\n  \u003cp>Observed defaults were ${pct(Math.abs(o.oe-1))} ${o.oe>1?'above':'below'} the predicted count in the holdout.\u003c/p>\n  \u003c/article>\u003c/div>\n  \u003csection>\u003cdiv class=\"row\">\u003ch2>03 &nbsp; IFRS 9 scenario analysis\u003c/h2>\u003cmark>Illustrative · 36 months remaining\u003c/mark>\u003c/div>\n  \u003cp>Average cumulative PD by horizon and unweighted loss per scenario\u003c/p>\n  ${table(['Scenario','Weight','12M','24M','36M','ECL'],m.scenarios.map(s=>[s.name,Math.round(s.weight*100)+'%',...s.pd.map(pct),cash(s.ecl)]))}\n  \u003ch2 style=\"margin-top:24px\">Stage allocation\u003c/h2>\n  ${table(['Horizon','Loans','Exposure','Weighted ECL'],m.stages.map(s=>['Stage '+s.stage+(s.stage===1?' · 12M':' · Lifetime'),s.n,cash(s.ead),cash(s.ecl)]))}\n  \u003cdetails>\u003csummary>Assumptions and limitations\u003c/summary>\n  \u003cp>The target is reaching 90+ DPD in the next 12 months. Both cohorts have complete outcomes. Current accounts and arrears up to 59 days are included. Stage 3 is excluded.\u003c/p>\n  \u003cp>Stage 2 if DPD exceeds 30 or scenario-weighted lifetime PD reaches ${r}× the synthetic origination benchmark for the same remaining horizon. This is a sample policy. No qualitative overrides or cures.\u003c/p>\n  \u003cp>Constant annual conditional PD by scenario with odds multipliers 0.75 / 1 / 1.8. Fixed EAD, ${pct(l)} LGD and 5% effective annual interest rate. Losses are discounted at year-end. Stage 1 uses first-year default events only. Stage 2 uses all three years.\u003c/p>\u003c/details>\u003c/section>\n  \u003cdetails>\u003csummary>Run log &amp; coefficients · ${k} features\u003c/summary>\n  \u003cp>Generated 9,000 synthetic loans → fitted on 6,000 development loans → scored 3,000 later loans → calculated 3 scenarios → reconciled stage totals.\u003c/p>\n  ${table(['Input','Coefficient'],coefficients.map(([name,v])=>[name,v.toFixed(5)]))}\n  \u003c/details>`;\n  el('save').disabled=false;\n  el('run').textContent='Re-run analysis →';\n}\nfunction pending(){\n  for(const id of ['weight','lgd','ratio'])el(id+'Text').textContent=el(id).value+(id==='ratio'?'×':'%');\n  el('run').textContent='Apply & run →';\n  el('save').disabled=true;\n  el('result').innerHTML='\u003csection>Inputs changed. Run analysis to refresh results.\u003c/section>';\n}\nfor(const id of ['weight','lgd','ratio','model'])el(id).oninput=pending;\nel('run').onclick=render;\nfor(const [id,weight] of [['baseline',20],['stress',50]]) el(id).onclick=()=>{\n  el('model').value=4;el('weight').value=weight;el('lgd').value=45;el('ratio').value=2;\n  pending();render();\n};\nel('save').onclick=()=>{\n  const a=document.createElement('a');\n  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));\n  a.download='riskstudio-run.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);\n};\npending();render();\n\u003c/script>\n\u003c/html>\n", "zh": "\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>RiskStudio · Credit risk lab\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#162d41;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}\nheader{background:#102c3c;color:white}main,header div{max-width:1140px;margin:auto;padding:24px}\nheader div,.row{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}\nheader b{font-size:23px;letter-spacing:-1px}header span{color:#87e7ce;font-size:13px}\nh1{font-size:clamp(24px,4vw,36px);letter-spacing:-1.2px;margin:4px 0}h2{font-size:18px;margin:0 0 10px}\np{margin:5px 0;color:#506779}small,label{color:#597184;font-size:13px}\nbutton,select{font:inherit;background:#fff;border:1px solid #ccd9df;padding:9px 14px;border-radius:7px;color:#163e53;cursor:pointer}\nbutton:hover{border-color:#08745f}#run{color:white;background:#08745f;border-color:#08745f}\nsection,article{background:white;padding:20px;border:1px solid #dbe4e9;border-radius:12px;min-width:0}\nsection{margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}\n.cards{grid-template-columns:repeat(4,1fr)}strong{display:block;font-size:29px;letter-spacing:-.8px}\ntable{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 4px;text-align:right;border-bottom:1px solid #eaf0f3}th{font-weight:500;color:#546c7d}th:first-child,td:first-child{text-align:left}\ninput,select{display:block;margin:7px 0;accent-color:#08745f}input{width:170px}output{color:#08745f;font-weight:700}\n.scroll{overflow:auto}svg{display:block;width:100%}details{margin:18px 0}summary{cursor:pointer;font-weight:600}\nmark{background:#e2f6ee;color:#076654;border-radius:5px;padding:4px 8px;font-size:12px}footer{margin:22px 0;color:#5b7180;font-size:13px}\n@media(max-width:780px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}main,header div{padding:15px}article,section{padding:13px}strong{font-size:23px}input{width:138px}}\n\nmain {padding-top:14px}\nsection.row {gap:12px}\nh1{font-size:clamp(20px,3.2vw,30px)}\n.presets {display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n.presets button {font-size:.87rem;font-weight:600;color:#076654}\n.presets button:hover {background:#e0f3ed}\n@media(max-width:500px){.cards strong{font-size:clamp(16px,5vw,22px)}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cards article{padding:10px}input,select{max-width:100%}label{max-width:100%}.scroll table{white-space:nowrap}.presets small{width:100%}}\n\u003c/style>\n\n\u003cmain>\n\u003cdiv class=\"row\">\u003cdiv>\u003ch1>信用风险建模工作台\u003c/h1>\u003cp>12 个月 Behavioural PD · OOT 验证 · IFRS 9 情景分析\u003c/p>\u003c/div>\u003cbutton id=\"save\">导出 JSON ↓\u003c/button>\u003c/div>\n\u003csection class=\"row\">\n\u003clabel>模型特征\u003cselect id=\"model\">\u003coption value=\"4\">全量行为特征\u003c/option>\u003coption value=\"2\">DPD + 额度使用率\u003c/option>\u003c/select>\u003c/label>\n\u003clabel>下行情景权重 · \u003coutput id=\"weightText\">\u003c/output>\u003cinput id=\"weight\" type=\"range\" min=\"0\" max=\"80\" value=\"20\" step=\"5\">\u003c/label>\n\u003clabel>LGD · \u003coutput id=\"lgdText\">\u003c/output>\u003cinput id=\"lgd\" type=\"range\" min=\"10\" max=\"90\" value=\"45\" step=\"5\">\u003c/label>\n\u003clabel>SICR 阈值 · \u003coutput id=\"ratioText\">\u003c/output>\u003cinput id=\"ratio\" type=\"range\" min=\"1.5\" max=\"4\" step=\".25\" value=\"2\">\u003c/label>\n\u003cbutton id=\"run\">运行分析 →\u003c/button>\u003c/section>\n\u003cdiv class=\"presets\">\u003csmall>复现下行情景权重变化\u003c/small>\u003cbutton id=\"baseline\">基准测算 · 20%\u003c/button>\u003cbutton id=\"stress\">压力测算 · 50%\u003c/button>\u003c/div>\n\u003cdiv id=\"result\" aria-live=\"polite\">\u003c/div>\n\u003cfooter>演示基于虚构贷款数据，全部计算在浏览器中完成。结果仅供研究，不用于实际授信决策或财务报告。\u003c/footer>\n\u003c/main>\n\u003cscript>\n// Each snapshot contains independent performing loans with 36 months remaining.\nconst sigmoid = z => 1/(1+Math.exp(-z));\nconst sum = a => a.reduce((s,v)=>s+v,0);\nconst mean = a => sum(a)/a.length;\nconst dot = (x,b) => sum(b.map((v,i)=>v*x[i]));\nconst names = ['Intercept','Current DPD / 30','Utilisation (centred)','Missed payments / 2','Score decline / 50'];\nfunction sample(seed,n,shift){\n  const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;\n  return Array.from({length:n},()=>{\n    const u=rand(), dpd=rand()\u003c.76?0:1+Math.floor(rand()*59);\n    const missed=Math.floor(rand()**3*5), decline=Math.round(120*rand()-50);\n    const x=[1,dpd/30,2*u-1,missed/2,decline/50];\n    const original=sigmoid(-3.65+1.05*x[2]);\n    const p=sigmoid(dot(x,[-4.05+shift,1.22,1.05,.65,.55]));\n    return {x,dpd,original,ead:Math.round(2000+rand()*23000),y:Number(rand()\u003cp)};\n  });\n}\n// Batch gradient descent on logistic loss. Only development rows enter this function.\nfunction fit(rows,k){\n  const b=Array(k+1).fill(0);\n  b[0]=-3;\n  for(let t=0;t\u003c240;t++){\n    const g=b.map(()=>0);\n    for(const r of rows){\n      let z=0;\n      for(let j=0;j\u003cb.length;j++) z+=r.x[j]*b[j];\n      const error=sigmoid(z)-r.y;\n      for(let j=0;j\u003cb.length;j++) g[j]+=error*r.x[j];\n    }\n    for(let j=0;j\u003cb.length;j++) b[j]-=1.8*g[j]/rows.length;\n  }\n  return b;\n}\nfunction evaluate(rows){\n  const a=rows.slice().sort((l,r)=>l.p-r.p);\n  const bad=sum(a.map(r=>r.y)),good=a.length-bad;\n  if(!bad||!good) throw Error('Both outcome classes required');\n  let i=0,pos=0,neg=0,wins=0,ks=0;\n  while(i\u003ca.length){\n    let j=i,b=0;\n    while(j\u003ca.length&&a[j].p===a[i].p) b+=a[j++].y;\n    const g=j-i-b;\n    wins+=b*(neg+g/2);\n    pos+=b;neg+=g;\n    ks=Math.max(ks,Math.abs(pos/bad-neg/good));i=j;\n  }\n  const pd=mean(a.map(r=>r.p));\n  return {n:a.length,defaults:bad,rate:bad/a.length,pd,auc:wins/(bad*good),ks,\n    oe:bad/(a.length*pd),brier:mean(a.map(r=>(r.p-r.y)**2))};\n}\n// Annual default buckets. Fixed balance, bullet maturity and year-end losses.\nfunction curve(q){\n  let survival=1;\n  return [1,2,3].map(year=>{\n    const marginal=survival*q;\n    survival*=1-q;\n    return {year,marginal,cumulative:1-survival};\n  });\n}\nfunction impair(rows,down,lgd,ratio){\n  const stages=[1,2].map(stage=>({stage,n:0,ead:0,ecl:0}));\n  const scenarios=[['Upside',.2,.75],['Base',.8-down,1],['Downside',down,1.8]]\n    .map(([name,weight,odds])=>({name,weight,odds,ecl:0,pd:[0,0,0]}));\n  for(const r of rows){\n    const paths=scenarios.map(s=>curve(r.p*s.odds/(1-r.p+r.p*s.odds)));\n    const lifetime=sum(paths.map((c,i)=>c[2].cumulative*scenarios[i].weight));\n    const sicr=r.dpd>30 || lifetime>=ratio*curve(r.original)[2].cumulative;\n    const group=stages[Number(sicr)];\n    group.n++;group.ead+=r.ead;\n    scenarios.forEach((s,i)=>{\n      paths[i].forEach(({year,marginal,cumulative})=>{\n        s.pd[year-1]+=cumulative/rows.length;\n        if(!sicr&&year>1)return;\n        const loss=r.ead*lgd*marginal/1.05**year;\n        group.ecl+=loss*s.weight;s.ecl+=loss;\n      });\n    });\n  }\n  return {stages,scenarios,ecl:sum(stages.map(s=>s.ecl))};\n}\nfunction experiment(k,down,lgd,ratio){\n  const train=sample(41,6000,0),test=sample(73,3000,.12);\n  const b=fit(train,k);\n  for(const r of train.concat(test))r.p=sigmoid(dot(r.x,b));\n  const ordered=test.slice().sort((a,b)=>a.p-b.p);\n  const bands=Array.from({length:5},(_,i)=>{\n    const rows=ordered.slice(i*600,i*600+600);\n    return {band:i+1,n:rows.length,pd:mean(rows.map(r=>r.p)),rate:mean(rows.map(r=>r.y))};\n  });\n  return {version:'0.1',synthetic:true,inputs:{k,down,lgd,ratio,eir:.05,years:3,seeds:[41,73]},\n    coefficients:b.map((value,i)=>[names[i],value]),development:evaluate(train),oot:evaluate(test),bands,\n    impairment:impair(test,down,lgd,ratio)};\n}\n\u003c/script>\n\u003cscript>\nconst el=id=>document.getElementById(id);\nconst pct=x=>(100*x).toFixed(2)+'%';\nconst cash=x=>'$'+Math.round(x).toLocaleString('en-US');\nconst table=(headers,rows)=>'\u003cdiv class=\"scroll\">\u003ctable>\u003cthead>\u003ctr>'+headers.map(h=>'\u003cth>'+h+'\u003c/th>').join('')+'\u003c/tr>\u003c/thead>\u003ctbody>'+rows.map(row=>'\u003ctr>'+row.map(v=>'\u003ctd>'+v+'\u003c/td>').join('')+'\u003c/tr>').join('')+'\u003c/tbody>\u003c/table>\u003c/div>';\nfunction chart(bands){\n  const ceiling=Math.max(...bands.map(r=>Math.max(r.rate,r.pd)))*1.15;\n  let svg='\u003csvg viewBox=\"0 0 460 203\" role=\"img\" aria-label=\"按预测风险从低到高排列的五组平均 PD 与实际违约率\">';\n  bands.forEach((b,i)=>{\n    const x=14+i*90;\n    [b.pd,b.rate].forEach((v,j)=>{\n      const h=144*v/ceiling;\n      svg+='\u003crect x=\"'+(x+32*j)+'\" y=\"'+(170-h)+'\" width=\"28\" height=\"'+h+'\" rx=\"3\" fill=\"'+(j?'#143f60':'#0d997f')+'\">\u003ctitle>'+pct(v)+'\u003c/title>\u003c/rect>';\n    });\n    svg+='\u003ctext text-anchor=\"middle\" x=\"'+(x+30)+'\" y=\"193\" fill=\"#506779\">Q'+(i+1)+'\u003c/text>';\n    svg+='\u003ctext text-anchor=\"middle\" font-size=\"13\" x=\"'+(x+30)+'\" y=\"'+(160-Math.max(b.pd,b.rate)*144/ceiling)+'\">'+pct(b.rate)+'\u003c/text>';\n  });\n  return svg+'\u003c/svg>';\n}\nlet report;\nfunction render(){\n  const k=+el('model').value,d=+el('weight').value/100,l=+el('lgd').value/100,r=+el('ratio').value;\n  report=experiment(k,d,l,r);\n  const {oot:o,development:t,impairment:m,bands,coefficients}=report;\n  if(Math.abs(m.ecl-sum(m.scenarios.map(s=>s.weight*s.ecl)))>.01)throw Error(\"ECL totals disagree\");\n  const card=(title,value,hint)=>`\u003carticle>\u003csmall>${title}\u003c/small>\u003cstrong>${value}\u003c/strong>\u003csmall>${hint}\u003c/small>\u003c/article>`;\n  el('result').innerHTML=`\n  \u003cdiv class=\"grid cards\">\n  ${card('实际违约率',pct(o.rate),o.defaults+' / 3,000 笔 OOT 样本')}\n  ${card('平均 12 个月 PD',pct(o.pd),'O/E '+o.oe.toFixed(3))}\n  ${card('Stage 2 占比',pct(m.stages[1].n/o.n),m.stages[1].n+' 笔贷款')}\n  ${card('加权 ECL',cash(m.ecl),pct(m.ecl/sum(m.stages.map(s=>s.ead)))+'（占风险敞口）')}\n  \u003c/div>\n  \u003cdiv class=\"grid\">\u003carticle>\u003ch2>01 &nbsp; 分风险等级校准表现\u003c/h2>\n  \u003csmall>\u003cspan style=\"color:#08745f\">■ 预测 PD\u003c/span>　\u003cspan style=\"color:#143f60\">■ 实际违约率\u003c/span>　每组 600 笔\u003c/small>\n  ${chart(bands)}\n  \u003cp>风险最高的 20% 样本覆盖了 ${pct(bands[4].rate*600/o.defaults)} 的实际违约贷款。\u003c/p>\u003c/article>\n  \u003carticle>\u003ch2>02 &nbsp; 逻辑回归模型表现\u003c/h2>\n  ${table(['指标','开发样本 · 2022.12','OOT · 2024.12'],[['贷款笔数',t.n,o.n],...['auc','ks','brier','oe'].map(key=>[key==='oe'?'O/E':key.toUpperCase(),t[key].toFixed(4),o[key].toFixed(4)])])}\n  \u003cp>OOT 样本的实际违约笔数比预测值${o.oe>1?'高':'低'} ${pct(Math.abs(o.oe-1))}。\u003c/p>\n  \u003c/article>\u003c/div>\n  \u003csection>\u003cdiv class=\"row\">\u003ch2>03 &nbsp; IFRS 9 情景分析\u003c/h2>\u003cmark>剩余期限 36 个月\u003c/mark>\u003c/div>\n  \u003cp>各情景下的平均累计 PD 与未加权 ECL\u003c/p>\n  ${table(['情景','权重','12M','24M','36M','ECL'],m.scenarios.map(s=>[({Upside:'上行',Base:'基准',Downside:'下行'})[s.name],Math.round(s.weight*100)+'%',...s.pd.map(pct),cash(s.ecl)]))}\n  \u003ch2 style=\"margin-top:24px\">风险阶段分布\u003c/h2>\n  ${table(['损失计量期限','贷款笔数','风险敞口','加权 ECL'],m.stages.map(s=>['Stage '+s.stage+(s.stage===1?' · 12M':' · Lifetime'),s.n,cash(s.ead),cash(s.ecl)]))}\n  \u003cdetails>\u003csummary>模型假设与局限\u003c/summary>\n  \u003cp>违约定义为未来 12 个月内逾期达到 90 天及以上。两个批次均满足完整观察期，涵盖正常账户及逾期不超过 59 天的账户，不包含 Stage 3。\u003c/p>\n  \u003cp>当 DPD 超过 30 天，或情景加权的剩余期限 PD 达到初始确认时同期限参考 PD 的 ${r} 倍时，划入 Stage 2。此示例未纳入定性调整或阶段回迁。\u003c/p>\n  \u003cp>各情景内的年度条件 PD 保持不变，上行、基准和下行情景的赔率乘数分别为 0.75、1 和 1.8。EAD 固定，LGD 为 ${pct(l)}，按 5% 的实际年利率在年末折现。Stage 1 计入首年违约事件，Stage 2 覆盖剩余三年。\u003c/p>\u003c/details>\u003c/section>\n  \u003cdetails>\u003csummary>运行记录与模型系数 · ${k} 个特征\u003c/summary>\n  \u003cp>共生成 9,000 笔虚构贷款，其中 6,000 笔用于建模，3,000 笔用于 OOT 验证。已完成三种情景测算及各阶段 ECL 合计核对。\u003c/p>\n  ${table(['输入变量','系数'],coefficients.map(([name,v])=>[name,v.toFixed(5)]))}\n  \u003c/details>`;\n  el('save').disabled=false;\n  el('run').textContent='重新运行 →';\n}\nfunction pending(){\n  for(const id of ['weight','lgd','ratio'])el(id+'Text').textContent=el(id).value+(id==='ratio'?'×':'%');\n  el('run').textContent='应用并运行 →';\n  el('save').disabled=true;\n  el('result').innerHTML='\u003csection>参数已更新，请重新运行分析。\u003c/section>';\n}\nfor(const id of ['weight','lgd','ratio','model'])el(id).oninput=pending;\nel('run').onclick=render;\nfor(const [id,weight] of [['baseline',20],['stress',50]]) el(id).onclick=()=>{\n  el('model').value=4;el('weight').value=weight;el('lgd').value=45;el('ratio').value=2;\n  pending();render();\n};\nel('save').onclick=()=>{\n  const a=document.createElement('a');\n  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));\n  a.download='riskstudio-run.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);\n};\npending();render();\n\u003c/script>\n\u003c/html>\n"}</script>
 <script>
 (()=>{
   'use strict';
@@ -2368,7 +2482,28 @@ refresh();
   "All projects use fictional data modeled on business scenarios.": "所有项目均使用基于业务场景的虚构数据。",
   "In case F1, all three approaches call the same tool. Why do their first payment default rates differ by 0.6 percentage points?": "以 F1 为例，三种方案都调用了首逾率工具，为什么计算结果却相差 0.6 个百分点？",
   "Each of three configurations runs the same 12 credit and fraud cases. A case passes only when both the selected tool and the final output match the reference.": "三种方案共用 12 个信贷与反欺诈测试案例。评测框架分别核对工具选择和最终输出，只有两项均与人工标注的参考结果一致，案例才算通过。",
-  "The built-in runs use local rules and a classifier. You can import results from an external agent.": "内置方案使用本地规则和分类模型，支持导入外部 Agent 的运行结果。"
+  "The built-in runs use local rules and a classifier. You can import results from an external agent.": "内置方案使用本地规则和分类模型，支持导入外部 Agent 的运行结果。",
+  "Open Source": "开源项目",
+  "Open Source Projects": "开源项目",
+  "A Codex skill for credit portfolio analysis and PD modelling. It standardises metric definitions and data quality checks across risk attribution, feature engineering, model development and validation.": "面向信贷风险分析与建模的 Agent Skill，将风险指标归因、特征工程、模型开发及验证流程沉淀为可复用的分析工作流。通过标准化业务口径、数据质量校验与结构化分析指引，提升风险分析的一致性与可复现性。",
+  "An interactive workbench for behavioural PD modelling, out-of-time validation and IFRS 9 scenario analysis. Vary the features, scenario weights and risk parameters to measure changes in model performance and expected credit loss.": "交互式信用风险建模与评估工作台，涵盖 Behavioural PD 模型开发、时间外验证及 IFRS 9 多情景减值模拟。支持动态调整特征组合、宏观情景权重及风险参数，量化模型表现与预期信用损失的变化。",
+  "Core capabilities": "核心能力",
+  "FPD, DPD and Vintage analysis with portfolio mix attribution": "FPD / DPD / Vintage 分析与客群结构归因",
+  "Behavioural PD modelling and champion–challenger comparison": "Behavioural PD 建模与 Champion-Challenger 对比",
+  "Out-of-time validation, probability calibration and stability checks": "OOT 验证、Probability Calibration 与模型稳定性评估",
+  "PD modelling and feature selection": "PD Modelling 与 Feature Selection",
+  "AUC, KS, Brier score and observed-to-expected defaults": "AUC、KS、Brier Score 及 O/E 校准分析",
+  "IFRS 9 Stage 1 and Stage 2 allocation and ECL sensitivity": "IFRS 9 Stage 1 / Stage 2 划分与 ECL 敏感性分析",
+  "Customer mix shift": "客群结构变化",
+  "Within-segment change": "客群内部风险变化",
+  "At the prior customer mix, FPD7 would have been 2.2%.": "按上期客群权重重新计算，本期 FPD7 为 2.2%。",
+  "+0.8 pp": "+0.8 个百分点",
+  "+0.2 pp": "+0.2 个百分点",
+  "Weighted ECL": "加权 ECL",
+  "Stage 2 loans": "Stage 2 贷款笔数",
+  "Downside weight": "下行情景权重",
+  "Full model, 45% LGD and a 2× SICR threshold. Only the scenario weights change.": "固定全量特征、LGD 45% 和 SICR 阈值 2 倍，仅调整情景权重。",
+  "Close ×": "关闭 ×"
 }));
   const term = s=>dictionary.get(s)??s;
   const months=['Jan','Feb','Mar','Apr','May','Jun'];
@@ -2435,6 +2570,35 @@ refresh();
     for(const a of attributes)if(node.hasAttribute(a))paint(node,a,()=>node.getAttribute(a),s=>node.setAttribute(a,s));
     for(const child of node.childNodes)render(child);
   }
+  const modal = document.getElementById('studio-modal');
+  const frame = document.getElementById('studio-frame');
+  const openDemo = document.getElementById('open-studio');
+  function routeDemo(){
+    if(location.hash !== '#riskstudio'){
+      if(modal.open) modal.close();
+      return;
+    }
+    const selected = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en';
+    if(frame.dataset.version!==selected){
+      const contents=JSON.parse(document.getElementById('studio-app').textContent);
+      frame.srcdoc=contents[selected];
+      frame.dataset.version=selected;
+    }
+    if(!modal.open)modal.showModal();
+  }
+  function exitDemo(){
+    if(location.hash==='#riskstudio'){
+      history.replaceState(history.state,'','#open-source');
+      modal.close();
+      openDemo.focus({preventScroll:true});
+      document.getElementById('open-source').scrollIntoView({block:'start'});
+    }
+  }
+  document.getElementById('close-studio').addEventListener('click',exitDemo);
+  modal.addEventListener('cancel',e=>{e.preventDefault();exitDemo()});
+  window.addEventListener('hashchange',routeDemo);
+  routeDemo();
+  new MutationObserver(routeDemo).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   const observer=new MutationObserver(records=>{
     if(!chinese)return;
     for(const r of records){
