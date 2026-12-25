@@ -741,7 +741,7 @@ body:has(#studio-modal[open]){overflow:hidden}
       <a href="#agent-eval" data-ga-event="open_agent_evaluation">AI Agent Evaluation</a>
       <a href="#credit" data-ga-event="open_underwriting">Underwriting</a>
       <a href="#portfolio" data-ga-event="open_portfolio_monitoring">Portfolio monitoring</a>
-      <a href="#operations" data-ga-event="open_credit_operations">Credit operations</a>
+      <!-- <a href="#operations" data-ga-event="open_credit_operations">Credit operations</a> -->
       <a href="#model" data-ga-event="open_model_comparison">Model comparison</a>
       <a href="#fraud" data-ga-event="open_fraud_screening">Fraud screening</a>
       <a href="#agent" data-ga-event="open_analyst_workflow">Analyst workflow</a>
@@ -1554,7 +1554,11 @@ byId("credit-conflict").addEventListener("click", () => {
   byId("cutoff").value = 580;
   updateCredit();
 });
-byId("queue-view").addEventListener("change", renderQueue);
+const queueView = byId("queue-view");
+if (queueView) {
+  queueView.addEventListener("change", renderQueue);
+  renderQueue();
+}
 byId("dpd").addEventListener("change", renderVintage);
 byId("scenario").addEventListener("change", () => { renderFraud(); resetTrace(); });
 
@@ -1578,7 +1582,6 @@ renderCredit();
 renderVintage();
 renderTrend();
 renderFraud();
-renderQueue();
 
 
 (() => {
