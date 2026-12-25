@@ -2336,7 +2336,7 @@ refresh();
   "Run simulated review": "执行模拟复核",
   "Ready to review the selected scenarios.": "等待执行授信与反欺诈核查。",
   "Scripted tool calls run locally. No live model or external services.": "工具按预设顺序在浏览器中执行，未接入实时大模型。",
-  "Liwu Dong · Portfolio": "董立武 · 作品集",
+  "Liwu Dong · Portfolio": "董立武 · Portfolio",
   "Back to top": "返回顶部",
   "Inactive business": "企业非正常经营",
   "Commercial score below cutoff": "企业评分低于准入线",
@@ -2612,8 +2612,8 @@ refresh();
   siteLanguage.subscribe((locale,mode,regionBased)=>{
     observer.disconnect();
     chinese=locale==='zh';
-    document.title=chinese?'董立武 | 风险管理与决策科学作品集':'Liwu Dong | Portfolio';
-    meta.content=chinese?'董立武的信用风险、决策科学与 AI 应用作品集，包含智能体评测、授信审批、逾期监控和欺诈筛查。':englishMeta;
+    document.title=chinese?'董立武 | 风险管理与决策科学Portfolio':'Liwu Dong | Portfolio';
+    meta.content=chinese?'董立武的信用风险、决策科学与 AI 应用Portfolio，包含智能体评测、授信审批、逾期监控和欺诈筛查。':englishMeta;
     render(document.body);
     for(const b of controls){
       b.setAttribute('aria-pressed',String(b.dataset.language===mode));
