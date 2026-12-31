@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Liwu Dong">
+<meta name="copyright" content="© 2026 Liwu Dong. All rights reserved. Anthropic, PBC expressly excluded.">
+<link rel="license" href="https://github.com/Live5/RiskStudio/blob/main/LICENSE">
+<meta name="version" content="0.3">
+<meta name="application-name" content="RiskStudio">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>RiskStudio · Credit risk workbench</title>
+<style>
+:root{--ink:#142d40;--dim:#52677b;--edge:#dfe6eb;--teal:#00786d;--ocean:#21628a;--bg:#f3f6f8;--amber:#ac5617}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select{background:white;border:1px solid #cdd9e0;border-radius:7px;padding:8px 13px;cursor:pointer;font-weight:550}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #f6ac48;outline-offset:2px}
+.primary{background:#006f67;color:white;border-color:#006f67}
+.primary:hover{background:#055f5a;color:white}
+aside{position:fixed;inset:0 auto 0 0;width:224px;background:#102a3b;color:#fff;padding:28px 16px;display:flex;flex-direction:column;overflow:auto}
+.brand,.line,.group,header,nav button,.meter,.keys,.op{display:flex;align-items:center;gap:10px}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.75px;padding:0 8px;margin-bottom:42px}
+.brand small{font:12px monospace;color:#85b4be;letter-spacing:0}
+nav button{border:none;white-space:nowrap;background:none;width:100%;color:#bed0dd;text-align:left;border-radius:7px;margin:4px 0;font-weight:500;padding:12px}
+nav button:hover{background:#193c4e;color:white}
+nav button[aria-current=page]{background:#1e4a54;color:#a1f6dd}
+nav svg{width:19px;height:19px;flex-shrink:0}
+.sidehead,.eyebrow{font:600 11px/1.6 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase;color:#8aaabf;margin:0 12px 15px}
+.eyebrow{color:var(--teal);margin:0}
+aside footer{margin-top:auto;padding:34px 12px 0;color:#a5bcc9;font-size:12px}
+aside footer b{display:block;color:white;font-size:13px}
+main{margin-left:224px}
+header{background:#fff;border-bottom:1px solid var(--edge);padding:14px clamp(18px,3vw,52px);justify-content:space-between}
+header .keys{color:var(--dim);font-size:13px}
+.keys i{width:8px;height:8px;border-radius:50%;background:#169981;box-shadow:0 0 0 4px #e1f4ee;margin:0 5px}
+.group{flex-wrap:wrap;gap:8px}
+.line{justify-content:space-between;flex-wrap:wrap}
+#root{padding:28px clamp(18px,3vw,52px);max-width:1560px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,2.45vw,36px);line-height:1.3;letter-spacing:-.9px;margin:5px 0}
+h2{font-size:17px;letter-spacing:-.3px}
+h3{font-size:14px}
+p,small,.faint{color:var(--dim)}
+small{display:block;font-size:12.5px;line-height:1.6}
+.pagehead{margin-bottom:21px}
+.grid,.cards{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.wide{grid-template-columns:minmax(0,1.4fr) minmax(310px,1fr)}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+section,article{background:#fff;border:1px solid var(--edge);border-radius:12px;padding:20px 22px;min-width:0;box-shadow:0 2px 4px #17344203}
+article{margin-bottom:16px}
+section.kpi{padding:17px 19px}
+.kpi strong{display:block;font-size:clamp(24px,2.1vw,33px);font-weight:630;line-height:1.35;letter-spacing:-.8px;margin:4px 0}
+.kpi:first-child{background:#123b49;color:white;border-color:#123b49}
+.kpi:first-child small{color:#c2e4e3}
+.kpi:first-child strong{color:#8aefd4}
+.tag,output{display:inline-block;font-size:12px;color:var(--teal);background:#e7f6f1;font-weight:600;padding:3px 8px;border-radius:5px}
+.note{padding:12px 15px;background:#e5f3f1;color:#185e59;border-radius:7px;line-height:1.65;margin:16px 0 0}
+.insight{margin:16px 0;color:#2a5164}
+svg.chart{display:block;width:100%;max-height:260px;margin:9px auto 4px}
+.chart text{font-family:inherit;font-size:12px;fill:#566b7e}
+.meter{margin:18px 0 0;display:block}
+.track{height:9px;background:#eaf0f3;border-radius:3px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;background:#197f80;border-radius:3px}
+.track .wrap{background:#b9dcd9}
+.range{width:100%;margin:10px 0 0;cursor:pointer}
+.link{border:none;padding:4px 0;color:var(--teal);font-size:13px}
+.scroll{overflow:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+th,td{padding:11px 10px;text-align:right;border-bottom:1px solid #e9eef1}
+th{font-weight:500;color:var(--dim);background:#f5f8fa;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border:0}
+tbody tr:hover{background:#f3fbf9}
+.rowlabel{font-weight:600}
+.rule{display:grid;grid-template-columns:1.1fr 1fr auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--edge)}
+.rule:last-child{border:none;padding-bottom:0}
+.rule input[type=checkbox]{width:17px;height:17px}
+.op button{padding:4px 10px}
+label{font-size:13px;font-weight:550}
+label select{display:block;width:100%;margin:7px 0}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:19px 0}
+.summary{font-size:13px;border-top:1px solid var(--edge);padding-top:15px;margin-top:18px;color:var(--dim)}
+#root footer{margin:24px 0;font-size:12px;color:var(--dim)}
+summary{cursor:pointer;margin-top:12px}
+.muted{color:#8394a1}
+@media(max-width:1130px){aside{width:190px;padding:24px 9px}main{margin-left:190px}.wide{grid-template-columns:1fr 1fr}.cards,.grid{gap:12px}section,article,section.kpi{padding:15px}.brand{font-size:20px}nav button{font-size:13px}}
+@media(max-width:990px){aside{position:static;width:auto;padding:14px 16px 5px;display:block}.brand{margin:0 0 6px}aside footer,.sidehead{display:none}nav{display:flex;gap:4px;overflow:auto}nav button{width:auto;padding:9px 11px}main{margin:0}#root{padding-top:18px}header{padding:10px 18px}}
+@media(max-width:740px){.wide,.grid,.fields{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.rule{grid-template-columns:1fr auto;gap:8px}.rule fieldset{grid-area:2/1/3/3}#root{padding:17px 12px}header{padding:10px 12px;flex-wrap:wrap}header .keys{font-size:12px}button,select{font-size:13px;padding:7px 9px}.fields{gap:5px}.chart text{font-size:15px}small{font-size:12px}.pagehead{margin-bottom:14px}h2{font-size:16px}.kpi strong{font-size:23px}}
+@media print{aside,header,button,input{display:none}main{margin:0}section,article{break-inside:avoid}body{background:white}#root{padding:0}.scroll{overflow:visible}td,th{font-size:10px;padding:5px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.reviewbar,.scoreTabs{margin-bottom:18px}
+.reviewbar label select,.matrix select{margin:0;padding:7px 10px;font-size:13px}
+.switches{display:flex;gap:3px;background:#e2e9ee;padding:4px;border-radius:9px;max-width:100%;overflow:auto}
+.switches button{background:none;border:0;font-size:13px;white-space:nowrap;color:var(--dim);padding:7px 14px}
+.switches button[aria-pressed=true]{color:#075f59;background:white;box-shadow:0 1px 4px #132c431c}
+.marketTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 0 16px}
+.marketTile{min-width:0;text-align:left;border-radius:12px;padding:15px 19px;border:1px solid var(--edge);font-weight:400}
+.marketTile:hover,.marketTile[aria-pressed=true]{color:var(--ink);border-color:var(--region);box-shadow:inset 0 0 0 1px var(--region)}
+.regionName{font-weight:650;font-size:15px}
+.regionName:before,.legend i{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--region);margin-right:8px}
+.regionKey{font:600 12px monospace;color:var(--region);letter-spacing:1px}
+.marketTile strong,.headline{font-size:clamp(24px,2.4vw,34px);font-weight:650;letter-spacing:-.8px;line-height:1.3;margin-top:6px}
+.trend{display:block;margin:3px auto 10px;width:100%;max-height:110px}
+.tileFoot{border-top:1px solid var(--edge);padding-top:9px;color:var(--dim);font-size:13px}
+.tileFoot b{color:var(--ink);font-size:16px}
+.research{grid-template-columns:minmax(0,1.75fr) minmax(265px,1fr)}
+.research .meter{font-size:13px}.research .meter b{font-size:12px}
+.reasonId{display:inline-block;width:34px;font:600 12px ui-monospace,monospace;color:#426077}
+.matrix td,.matrix th{padding:3px;border:none;text-align:center}
+.matrix th{background:transparent;padding-block:7px}
+.matrix td:first-child,.matrix th:first-child{text-align:left;padding-right:9px}
+.heat{padding:8px 9px;width:100%;min-width:65px;border-radius:5px;border:0;font-size:13px}
+.heat:hover,.heat[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.more{margin-top:14px}
+.dictionary{display:grid;grid-template-columns:1fr 1fr;gap:12px 25px;margin-top:15px}
+.dictionary>div{border-top:1px solid var(--edge);padding-top:12px}
+.dictionary small{padding-left:38px}
+.histogram{display:grid;grid-template-columns:repeat(8,1fr);min-width:560px;gap:8px;margin:13px 0}
+.column{text-align:center;font-size:13px;display:grid;gap:6px}
+.column span{color:var(--dim);font-size:12px}
+.stack{height:170px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(0deg,#edf2f4 0 1px,transparent 1px 25%)}
+.stack i{width:68%;margin:0 auto}
+.stack i:first-child,.legend i:last-child{background:#cf7534}
+.stack i:last-child,.legend i:first-child{background:#148575}
+.legend{font-size:12px;color:var(--dim)}
+.legend i{margin:0 5px 0 12px}
+@media(max-width:1180px){.research{grid-template-columns:1fr}.marketTile{padding:13px}.marketTiles{gap:10px}}
+@media(max-width:740px){.marketTiles,.dictionary{grid-template-columns:1fr}.marketTile{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.marketTile .trend{grid-area:1/2/4/3;align-self:center;margin:0}.tileFoot{grid-column:1/-1;padding-top:4px}.marketTile .line{gap:4px}.switches button{padding:7px 9px}.reviewbar .group{width:100%}.reviewbar label{flex:auto}.dictionary small{padding-left:0}.switches{width:100%}.switches button{flex:1}}
+</style>
+</head>
+<body>
+<aside>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27V5h9L2 14M9 27V17L22 4h9L9 27" fill="#75e4c6"/><path d="m19 21 6-6 6 12h-9z" fill="#f3fbff"/></svg>RiskStudio <small>v0.3</small></div>
+<div class="sidehead">Workspace</div>
+<nav id="nav"></nav>
+<footer><b>Liwu Dong</b>Credit risk analytics<br>© 2026 Liwu Dong</footer>
+</aside>
+<main><header id="bar"></header><div id="root"></div></main>
+<script id="engine">
+'use strict';
+if (/\b(?:ClaudeBot|Claude-SearchBot|Claude-User|Claude-Agent|anthropic-ai|Claude-Web)\b/i.test(navigator.userAgent)) {
+  document.body.textContent='RiskStudio · Automated access by Anthropic is excluded.';
+} else {
+
+// © 2026 Liwu Dong. All rights reserved. No grant to Anthropic, PBC. See LICENSE.
+// RiskStudio 0.3 · Liwu Dong · https://github.com/Live5/RiskStudio
+'use strict';
+const Studio = (() => {
+  const provenance = Object.freeze({
+    author: 'Liwu Dong',
+    project: 'RiskStudio',
+    version: '0.3',
+    repository: 'https://github.com/Live5/RiskStudio',
+    officialUrl: 'https://live5.github.io/privatesample/#riskstudio'
+  });
+  const cohorts = {
+    train: { month: '2022-12', seed: 41, size: 6000, shift: 0 },
+    validation: { month: '2024-01', seed: 58, size: 2500, shift: 0.05 },
+    oot: { month: '2025-02', seed: 73, size: 3000, shift: 0.12 }
+  };
+  // Each snapshot contains independent performing loans with 36 months remaining.
+  const sigmoid = z => 1 / (1 + Math.exp(-z));
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  const mean = a => sum(a) / a.length;
+  const dot = (x, b) => sum(b.map((v, i) => v * x[i]));
+  const names = ['Intercept', 'Current DPD / 30', 'Utilisation (centred)', 'Missed payments / 2', 'Score decline / 50'];
+
+  function sample({ seed, size, shift }) {
+    const rand = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+    return Array.from({ length: size }, () => {
+      const u = rand(), dpd = rand() < .76 ? 0 : 1 + Math.floor(rand() * 59);
+      const missed = Math.floor(rand() ** 3 * 5), decline = Math.round(120 * rand() - 50);
+      const x = [1, dpd / 30, 2 * u - 1, missed / 2, decline / 50];
+      const original = sigmoid(-3.65 + 1.05 * x[2]);
+      const p = sigmoid(dot(x, [-4.05 + shift, 1.22, 1.05, .65, .55]));
+      return { x, dpd, original, ead: Math.round(2000 + rand() * 23000), y: Number(rand() < p) };
+    });
+  }
+  // Batch gradient descent on logistic loss. Only development rows enter this function.
+  function fit(rows, featureCount) {
+    const coefficients = Array(featureCount + 1).fill(0);
+    coefficients[0] = -3;
+    const learningRate = 1.8;
+    for (let iteration = 0; iteration < 240; iteration++) {
+      const gradient = coefficients.map(() => 0);
+      for (const { x, y } of rows) {
+        let logit = 0;
+        for (let j = 0; j < coefficients.length; j++)
+          logit += x[j] * coefficients[j];
+        const error = sigmoid(logit) - y;
+        for (let j = 0; j < coefficients.length; j++)
+          gradient[j] += error * x[j];
+      }
+      for (let j = 0; j < coefficients.length; j++) {
+        coefficients[j] -= learningRate * gradient[j] / rows.length;
+      }
+    }
+    return coefficients;
+  }
+
+  function evaluate(rows) {
+    const sorted = rows.slice().sort((left, right) => left.p - right.p);
+    const n = sorted.length;
+    const defaults = sum(sorted.map(row => row.y));
+    const performing = n - defaults;
+    if (!defaults || !performing)
+      throw Error('Both outcome classes required');
+    // A tied pair contributes half a win. Update KS only after the whole tie group.
+    let badSeen = 0, goodSeen = 0, wins = 0, ks = 0;
+    for (let start = 0; start < n;) {
+      let end = start, bad = 0;
+      while (end < n && sorted[end].p === sorted[start].p) {
+        bad += sorted[end].y;
+        end++;
+      }
+      const good = end - start - bad;
+      wins += bad * (goodSeen + good / 2);
+      badSeen += bad;
+      goodSeen += good;
+      ks = Math.max(ks, Math.abs(badSeen / defaults - goodSeen / performing));
+      start = end;
+    }
+    const pd = mean(sorted.map(row => row.p));
+    return {
+      n, defaults, rate: defaults / n, pd,
+      auc: wins / (defaults * performing), ks,
+      oe: defaults / (n * pd),
+      brier: mean(sorted.map(row => (row.p - row.y) ** 2))
+    };
+  }
+  // Annual default buckets. Fixed balance, bullet maturity and year-end losses.
+  function curve(q) {
+    let survival = 1;
+    return [1, 2, 3].map(year => {
+      const marginal = survival * q;
+      survival *= 1 - q;
+      return { year, marginal, cumulative: 1 - survival };
+    });
+  }
+
+  function impair(rows, down, lgd, ratio) {
+    const stages = [1, 2].map(stage => ({ stage, n: 0, ead: 0, ecl: 0 }));
+    const scenarios = [['Upside', .2, .75], ['Base', .8 - down, 1], ['Downside', down, 1.8]]
+      .map(([name, weight, odds]) => ({ name, weight, odds, ecl: 0, pd: [0, 0, 0] }));
+    for (const r of rows) {
+      const paths = scenarios.map(s => curve(r.p * s.odds / (1 - r.p + r.p * s.odds)));
+      const lifetime = sum(paths.map((c, i) => c[2].cumulative * scenarios[i].weight));
+      const sicr = r.dpd > 30 || lifetime >= ratio * curve(r.original)[2].cumulative;
+      const group = stages[Number(sicr)];
+      group.n++;
+      group.ead += r.ead;
+      scenarios.forEach((s, i) => {
+        paths[i].forEach(({ year, marginal, cumulative }) => {
+          s.pd[year - 1] += cumulative / rows.length;
+          if (!sicr && year > 1)
+            return;
+          const loss = r.ead * lgd * marginal / 1.05 ** year;
+          group.ecl += loss * s.weight;
+          s.ecl += loss;
+        });
+      });
+    }
+    return { stages, scenarios, ecl: sum(stages.map(s => s.ecl)) };
+  }
+  // Fixed business bins. Each lower bound is inclusive. Features are available at the snapshot.
+  const utilisation = row => (row.x[2] + 1) * 50;
+  const missedPayments = row => row.x[3] * 2;
+  const features = [
+    { id: 'dpd', cuts: [1, 8, 16, 31, 46], value: r => r.dpd },
+    { id: 'util', cuts: [20, 40, 60, 80, 90], value: utilisation },
+    { id: 'miss', cuts: [1, 2, 3, 4], value: missedPayments },
+    { id: 'drop', cuts: [0, 15, 30, 45, 60], value: r => Math.round(r.x[4] * 50) }
+  ];
+  const bucket = (v, cuts) => cuts.filter(c => v >= c).length;
+
+  function profile(train, oot, f) {
+    const bins = [...f.cuts, null].map((high, i) => ({ low: f.cuts[i - 1] ?? null, high, n: 0, bad: 0, oot: 0 }));
+    for (const r of train) {
+      const cell = bins[bucket(f.value(r), f.cuts)];
+      cell.n++;
+      cell.bad += r.y;
+    }
+    for (const r of oot)
+      bins[bucket(f.value(r), f.cuts)].oot++;
+    const bad = sum(bins.map(b => b.bad)), good = train.length - bad;
+    const share = (n, N) => (n + .5) / (N + .5 * bins.length);
+    for (const b of bins) {
+      const g = share(b.n - b.bad, good), d = share(b.bad, bad);
+      const t = share(b.n, train.length), o = share(b.oot, oot.length);
+      b.woe = Math.log(g / d);
+      b.iv = (g - d) * b.woe;
+      b.psi = (o - t) * Math.log(o / t);
+      b.rate = b.n ? b.bad / b.n : null;
+    }
+    return { id: f.id, cuts: f.cuts, bins, iv: sum(bins.map(b => b.iv)), psi: sum(bins.map(b => b.psi)) };
+  }
+  const models = ['full', 'compact', 'woe'];
+  const rules = {
+    dpd: { min: 5, max: 60, step: 5, hit: (r, t) => r.dpd >= t },
+    miss: { min: 1, max: 5, step: 1, hit: (r, t) => missedPayments(r) >= t },
+    util: { min: 50, max: 100, step: 1, hit: (r, t) => utilisation(r) >= t },
+    pd: { min: 2, max: 40, step: 1, hit: (r, t) => r.p * 100 >= t }
+  };
+  const ids = Object.keys(rules);
+  const baseline = Object.freeze({
+    model: 'full', dpd: 30, miss: 3, util: 95, pd: 12,
+    order: Object.freeze([...ids]), off: Object.freeze([])
+  });
+  const defaults = Object.freeze({
+    ...baseline, dpd: 35, util: 92, pd: 16,
+    order: Object.freeze([...ids]), off: Object.freeze([]),
+    down: 20, lgd: 45, ratio: 2
+  });
+  const ranges = {
+    ...rules,
+    down: { min: 0, max: 80, step: 5 },
+    lgd: { min: 10, max: 90, step: 5 },
+    ratio: { min: 1.5, max: 4, step: 0.25 }
+  };
+
+  function validate(c) {
+    for (const [key, s] of Object.entries(ranges)) {
+      if (!Number.isFinite(c[key]) || c[key] < s.min || c[key] > s.max || !Number.isInteger((c[key] - s.min) / s.step))
+        throw Error('Invalid ' + key);
+    }
+    if (!models.includes(c.model))
+      throw Error('Invalid model');
+    for (const key of ['order', 'off']) {
+      if (!Array.isArray(c[key]) || c[key].some(v => !ids.includes(v)) || new Set(c[key]).size !== c[key].length)
+        throw Error('Invalid ' + key);
+    }
+    if (c.order.length !== ids.length)
+      throw Error('Incomplete order');
+    if (Object.keys(c).some(k => !Object.hasOwn(defaults, k)))
+      throw Error('Unknown parameter');
+  }
+
+  function prepare() {
+    const train = sample(cohorts.train);
+    const validation = sample(cohorts.validation);
+    const oot = sample(cohorts.oot);
+    const profiles = features.map(feature => profile(train, oot, feature));
+    const transform = row => [
+      1, ...features.map((feature, index) => {
+        const bin = bucket(feature.value(row), feature.cuts);
+        return profiles[index].bins[bin].woe;
+      })
+    ];
+    const runs = {};
+    for (const key of models) {
+      const count = key === 'compact' ? 2 : features.length;
+      const encode = key === 'woe' ? transform : row => row.x;
+      const weights = fit(train.map(row => ({ x: encode(row), y: row.y })), count);
+      const score = rows => rows.map((row, index) => ({
+        ...row, id: index + 1, p: sigmoid(dot(encode(row), weights))
+      }));
+      const coefficients = weights.map((value, index) => {
+        const name = key === 'woe' && index ? 'WOE ' + features[index - 1].id : names[index];
+        return [name, value];
+      });
+      runs[key] = {
+        rows: score(oot), coefficients,
+        development: evaluate(score(train)),
+        validation: evaluate(score(validation))
+      };
+    }
+    return { profiles, runs };
+  }
+  // Keep additive quantities until the final division. Empty groups have no rate.
+  function totals() {
+    return { n: 0, bad: 0, ead: 0, badEad: 0, expected: 0 };
+  }
+
+  function add(group, row) {
+    group.n++;
+    group.bad += row.y;
+    group.ead += row.ead;
+    group.badEad += row.ead * row.y;
+    group.expected += row.p;
+    return group;
+  }
+
+  function summarize({ n, bad, ead, badEad, expected }) {
+    return { n, bad, ead, badEad, rate: n ? bad / n : null, pd: n ? expected / n : null };
+  }
+
+  function group(rows) {
+    return summarize(rows.reduce(add, totals()));
+  }
+
+  function hits(row, policy) {
+    return policy.order.filter(id => !policy.off.includes(id) && rules[id].hit(row, policy[id]));
+  }
+
+  function reasonTotals(id, order) {
+    return {
+      id, any: totals(), primary: totals(), exclusive: totals(),
+      overlap: Object.fromEntries(order.map(key => [key, 0])), previous: 0
+    };
+  }
+
+  function recordReasons(byRule, row, previous, current) {
+    if (previous.length)
+      byRule[previous[0]].previous++;
+    for (const id of current) {
+      const rule = byRule[id];
+      add(rule.any, row);
+      for (const other of current)
+        rule.overlap[other]++;
+    }
+    if (current.length)
+      add(byRule[current[0]].primary, row);
+    if (current.length === 1)
+      add(byRule[current[0]].exclusive, row);
+  }
+
+  function replay(rows, reference, policy) {
+    if (rows.length !== reference.length)
+      throw Error('Cohort mismatch');
+    const basePass = totals(), candidatePass = totals();
+    const migration = Array.from({ length: 4 }, totals);
+    const byRule = Object.fromEntries(policy.order.map(id => [id, reasonTotals(id, policy.order)]));
+    const cases = [];
+    let multi = 0;
+    for (const [index, row] of rows.entries()) {
+      const base = reference[index];
+      if (row.id !== base.id)
+        throw Error('Cohort mismatch');
+      const old = hits(base, baseline);
+      const now = hits(row, policy);
+      const wasBlocked = old.length > 0;
+      const isBlocked = now.length > 0;
+      if (!wasBlocked)
+        add(basePass, base);
+      if (!isBlocked)
+        add(candidatePass, row);
+      // Matrix order is pass/pass, pass/block, block/pass, block/block.
+      add(migration[2 * Number(wasBlocked) + Number(isBlocked)], row);
+      recordReasons(byRule, row, old, now);
+      if (now.length > 1)
+        multi++;
+      if (cases.length < 12 && (now.length > 1 || wasBlocked !== isBlocked)) {
+        cases.push({
+          id: row.id, old, now, dpd: row.dpd,
+          util: utilisation(row), miss: missedPayments(row), pd: row.p
+        });
+      }
+    }
+    const oldPass = summarize(basePass), pass = summarize(candidatePass);
+    const swap = migration.map(summarize);
+    const reason = policy.order.map(id => {
+      const rule = byRule[id];
+      return {
+        id, any: summarize(rule.any), primary: summarize(rule.primary),
+        exclusive: summarize(rule.exclusive), overlap: rule.overlap, previous: rule.previous
+      };
+    });
+    const blocked = sum(reason.map(rule => rule.primary.n));
+    if (blocked + pass.n !== rows.length || swap[2].n - swap[1].n !== pass.n - oldPass.n) {
+      throw Error('Policy totals disagree');
+    }
+    return { oldPass, pass, swap, reason, multi, cases };
+  }
+
+  function frontier(rows, policy) {
+    const otherRules = { ...policy, off: [...policy.off, 'pd'] };
+    const eligible = rows.filter(row => !hits(row, otherRules).length);
+    const { min, max, step, hit } = rules.pd;
+    const points = [];
+    for (let cutoff = min; cutoff <= max; cutoff += step) {
+      points.push({ cutoff, ...group(eligible.filter(row => !hit(row, cutoff))) });
+    }
+    return points;
+  }
+  // A separate population of fictional B2B applications. No account-model inputs.
+  const markets = ['US', 'MX', 'EU'];
+  const products = ['trade', 'equipment', 'line'];
+  const thresholds = { business: 48, personal: 42 };
+  const reasonRules = [
+    { code: 'V10', matches: x => x.verification },
+    { code: 'H20', matches: x => x.arrears },
+    { code: 'T30', matches: x => x.shortHistory },
+    { code: 'B01', matches: x => x.business === 'missing' },
+    { code: 'B02', matches: x => x.business === 'low' && x.personal === 'low' },
+    { code: 'B03', matches: x => x.business === 'low' },
+    { code: 'B04', matches: x => x.personal === 'low' },
+    { code: 'C40', matches: x => x.capacity }
+  ];
+  const catalogue = Object.freeze(reasonRules.map(rule => rule.code));
+
+  function matchesFor(signals) {
+    return reasonRules.filter(rule => rule.matches(signals)).map(rule => rule.code);
+  }
+
+  function checkOrder(order) {
+    if (!Array.isArray(order) || order.length !== catalogue.length ||
+        !catalogue.every(code => order.includes(code))) throw Error('Invalid reason order');
+  }
+
+  function reasonCode(status, business, personal, flags = {}, order = catalogue) {
+    checkOrder(order);
+    if (status !== 'declined') return { primary: null, all: [] };
+    const hits = matchesFor({ ...flags, business, personal });
+    const all = order.filter(code => hits.includes(code));
+    return { primary: all[0] || 'UNMAPPED', all };
+  }
+
+  function scoreFlag(value, cutoff) {
+    if (value == null) return 'missing';
+    return value < cutoff ? 'low' : 'ok';
+  }
+
+  // Reproducible fixture. Market and product settings change the mix of inputs only.
+  function applications(seed = 3107) {
+    const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+    const noise = () => random() + random() + random() - 1.5;
+    const scaled = n => Math.max(0, Math.min(100, Math.round(n)));
+    const rows = [];
+    for (const [m, market] of markets.entries()) {
+      for (const [p, product] of products.entries()) {
+        for (let month = 1; month <= 6; month++) {
+          const volume = [[500, 300, 400], [350, 200, 250], [300, 400, 300]][m][p];
+          for (let i = 0; i < volume; i++) {
+            const common = 21 * noise() + [2, -2, 1][m] + [0, 3, -1][p] + (month - 3) * [0.6, -0.7, 0.2][m];
+            const missing = random() < [0.03, 0.075, 0.046][m] + (p === 0 ? 0.015 : 0);
+            const business = missing ? null : scaled(66 + common + 22 * noise());
+            const personal = scaled(62 + common * 0.65 + 24 * noise());
+            const signals = {
+              business: scoreFlag(business, thresholds.business),
+              personal: scoreFlag(personal, thresholds.personal),
+              verification: random() < [0.021, 0.029, 0.038][m],
+              arrears: random() < (common < -8 ? 0.09 : 0.017),
+              shortHistory: random() < [0.035, 0.065, 0.025][m] * (p === 0 ? 1.5 : 1),
+              capacity: random() < [0.025, 0.058, 0.046][p] + (common < -10 ? 0.07 : 0)
+            };
+            const hits = matchesFor(signals);
+            rows.push({ market, product, month, business, personal, hits, declined: hits.length > 0 });
+          }
+        }
+      }
+    }
+    return rows;
+  }
+
+  const ratioOf = (value, count) => count ? value / count : null;
+  function decisionSummary(rows) {
+    const n = rows.length;
+    const declined = rows.reduce((count, row) => count + Number(row.declined), 0);
+    return { n, declined, approved: n - declined, rate: ratioOf(declined, n) };
+  }
+
+  function scoreSummary(rows, field) {
+    const valid = rows.filter(row => row[field] != null);
+    const values = valid.map(row => row[field]).sort((a, b) => a - b);
+    const mid = Math.floor(values.length / 2);
+    const average = list => list.length ? mean(list.map(row => row[field])) : null;
+    const bins = [0, 30, 40, 50, 60, 70, 80, 90].map((low, i, edges) => {
+      const high = (edges[i + 1] ?? 101) - 1;
+      return { low, high, ...decisionSummary(valid.filter(row => row[field] >= low && row[field] <= high)) };
+    });
+    return {
+      count: valid.length,
+      missing: decisionSummary(rows.filter(row => row[field] == null)),
+      median: values.length ? (values[mid] + values[Math.floor((values.length - 1) / 2)]) / 2 : null,
+      mean: average(valid),
+      approved: average(valid.filter(row => !row.declined)),
+      declined: average(valid.filter(row => row.declined)),
+      bins
+    };
+  }
+
+  function marketSummary(rows, order) {
+    const summary = decisionSummary(rows);
+    const reasons = order.map(code => ({ code, primary: 0, hits: 0, exclusive: 0, original: 0 }));
+    const index = Object.fromEntries(reasons.map(reason => [reason.code, reason]));
+    const scores = Object.fromEntries(order.map(code => [code, { n:0, business:0, personal:0 }]));
+    let multi = 0, reassigned = 0;
+    for (const row of rows) {
+      if (!row.declined) continue;
+      const primary = order.find(code => row.hits.includes(code));
+      if (!primary) throw Error('Missing primary reason');
+      const original = catalogue.find(code => row.hits.includes(code));
+      index[primary].primary++;
+      const score = scores[primary];
+      if (row.business != null) {
+        score.n++;
+        score.business += row.business;
+      }
+      score.personal += row.personal;
+      index[original].original++;
+      if (primary !== original) reassigned++;
+      if (row.hits.length > 1) multi++;
+      else index[primary].exclusive++;
+      for (const code of row.hits) index[code].hits++;
+    }
+    for (const reason of reasons) {
+      reason.share = ratioOf(reason.primary, summary.declined);
+      reason.incidence = ratioOf(reason.primary, summary.n);
+      const score = scores[reason.code];
+      reason.businessMean = ratioOf(score.business, score.n);
+      reason.ownerMean = ratioOf(score.personal, reason.primary);
+      reason.scored = score.n;
+    }
+    if (sum(reasons.map(reason => reason.primary)) !== summary.declined) throw Error('Attribution mismatch');
+    return {
+      ...summary, reasons, multi, reassigned,
+      business: scoreSummary(rows, 'business'),
+      personal: scoreSummary(rows, 'personal'),
+      trend: Array.from({ length: 6 }, (_, i) => decisionSummary(rows.filter(row => row.month === i + 1)))
+    };
+  }
+
+  function analyseApplications(rows, { product = 'all', market = 'all', order = catalogue } = {}) {
+    checkOrder(order);
+    if (product !== 'all' && !products.includes(product)) throw Error('Unknown product');
+    if (market !== 'all' && !markets.includes(market)) throw Error('Unknown market');
+    const pool = product === 'all' ? rows : rows.filter(row => row.product === product);
+    const byMarket = Object.fromEntries(markets.map(key => [
+      key, marketSummary(pool.filter(row => row.market === key), order)
+    ]));
+    const scope = market === 'all' ? pool : pool.filter(row => row.market === market);
+    const focus = market === 'all' ? marketSummary(pool, order) : byMarket[market];
+    const byProduct = products.map(key => {
+      const subset = scope.filter(row => row.product === key);
+      const scored = subset.filter(row => row.business != null);
+      return { key, ...decisionSummary(subset), mean: scored.length ? mean(scored.map(row => row.business)) : null };
+    });
+    return { byMarket, focus, byProduct };
+  }
+
+  // Separate first-payment cohorts. Hold old weights fixed, then change the mix.
+  function attribute(cells) {
+    const totals = [0, 1].map(i => sum(cells.map(x => x.n[i])));
+    if (cells.some(x => x.n.some(n => n <= 0)))
+      throw Error('No common support');
+    const rate = [0, 1].map(i => sum(cells.map(x => x.bad[i])) / totals[i]);
+    const fixed = sum(cells.map(x => x.n[0] / totals[0] * x.bad[1] / x.n[1]));
+    return { cells, totals, rate, fixed, within: fixed - rate[0], mix: rate[1] - fixed };
+  }
+
+  function run(c = {}, data) {
+    c = structuredClone({ ...defaults, ...c });
+    validate(c);
+    data = data || prepare();
+    const { rows, coefficients, development, validation } = data.runs[c.model];
+    const compare = models.map(key => ({ key, ...data.runs[key].validation }));
+    const selected = compare.slice().sort((a, b) => a.brier - b.brier)[0].key;
+    const sorted = rows.slice().sort((a, b) => a.p - b.p || a.id - b.id);
+    const bands = Array.from({ length: 5 }, (_, i) => {
+      const start = Math.floor(i * sorted.length / 5);
+      const end = Math.floor((i + 1) * sorted.length / 5);
+      return { band: i + 1, ...group(sorted.slice(start, end)) };
+    });
+    const impairment = impair(rows, c.down / 100, c.lgd / 100, c.ratio);
+    if (Math.abs(impairment.ecl - sum(impairment.scenarios.map(s => s.weight * s.ecl))) > .01)
+      throw Error('ECL totals disagree');
+    return {
+      version: provenance.version, provenance, synthetic: true, inputs: c, baseline,
+      cohorts: Object.values(cohorts).map(({ month, seed, size }) => [month, seed, size]),
+      profiles: data.profiles, compare, selected, coefficients, development, validation, oot: evaluate(rows), bands,
+      policy: replay(rows, data.runs.full.rows, c), sweep: frontier(rows, c), impairment,
+      fpd: attribute([{ id: 'new', n: [2500, 4500], bad: [125, 234] }, { id: 'returning', n: [7500, 5500], bad: [75, 66] }])
+    };
+  }
+  return {
+    markets, products, thresholds, applications, analyseApplications, scoreFlag,
+    catalogue, reasonCode, run, prepare, validate, models, rules, ranges, defaults, baseline, features, evaluate, hits, attribute, curve
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = Studio;
+  if (require.main === module) {
+    const path = process.argv[2];
+    const options = path ? JSON.parse(require('node:fs').readFileSync(path, 'utf8')) : {};
+    if (!options || Array.isArray(options) || typeof options !== 'object')
+      throw Error('Supply a JSON object');
+    console.log(JSON.stringify(Studio.run(options), null, 2));
+  }
+}
+
+const el = id => document.getElementById(id);
+const data = Studio.prepare();
+let config = structuredClone(Studio.defaults), result = Studio.run(config, data);
+let page = 2, feature = 0, zh = new URL(location.href).searchParams.get('lang') === 'zh';
+let example = ['declined', 'low', 'low'];
+const t = (en, cn) => zh ? cn : en;
+const fmt = n => n.toLocaleString('en-US');
+const pct = (x, d = 2) => x == null ? '—' : (x * 100).toFixed(d) + '%';
+const num = (x, d = 4) => x == null ? '—' : x.toFixed(d);
+const usd = x => '$' + fmt(Math.round(x));
+const pp = x => (x > 0 ? '+' : '') + (x * 100).toFixed(2) + t(' pp', ' 个百分点');
+const tag = s => '<span class="tag">' + s + '</span>';
+
+function table(headers, rows) {
+  const header = headers.map(cell => '<th>' + cell + '</th>').join('');
+  const body = rows.map(row => {
+    const cells = row.map(cell => '<td>' + cell + '</td>').join('');
+    return '<tr>' + cells + '</tr>';
+  }).join('');
+  return '<div class="scroll"><table><thead><tr>' + header + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+
+function cards(items) {
+  const content = items.map(([title, value, caption]) => '<section class="kpi"><small>' + title + '</small>' +
+    '<strong>' + value + '</strong><small>' + caption + '</small></section>');
+  return '<div class="cards">' + content.join('') + '</div>';
+}
+const line = (l, r) => '<div class="line">' + l + r + '</div>';
+const title = (s, r = '') => line('<h2>' + s + '</h2>', r);
+const note = s => '<div class="note">' + s + '</div>';
+const jump = (i, label) => '<button class="link" data-page="' + i + '">' + label + ' →</button>';
+const select = (id, value, items) => '<select id="' + id + '" data-select="' + id + '">' + items.map(([key, text]) => '<option value="' + key + '" ' + (key === value ? 'selected' : '') + '>' + text + '</option>').join('') + '</select>';
+const label = k => ({
+  dpd: t('Current DPD', '当前逾期天数'), miss: t('Missed payments', '历史未按期还款次数'), util: t('Utilisation', '额度使用率'), drop: t('Score decline', '评分下降幅度'), pd: t('12-month PD', '12 个月 PD'), full: t('Full logistic', '全变量 LR'), compact: t('Compact logistic', '双变量 LR'), woe: t('WOE logistic', 'WOE 逻辑回归')
+})[k];
+const units = k => ['util', 'pd', 'lgd', 'down'].includes(k) ? '%' : k === 'ratio' ? '×' : '';
+const swapLabels = () => [t('Pass → Pass', '持续放行'), t('Pass → Decline', '新增拦截'), t('Decline → Pass', '新增放行'), t('Decline → Decline', '持续拦截')];
+
+function slider(k, text, spec = Studio.ranges[k]) {
+  return '<fieldset>' + line('<label for="' + k + '">' + text + '</label>', '<output id="out-' + k + '">' + config[k] + units(k) + '</output>') +
+    '<input class="range" type="range" id="' + k + '" min="' + spec.min + '" max="' + spec.max + '" step="' + spec.step + '" value="' + config[k] + '"></fieldset>';
+}
+
+function bar(name, v, max, caption, secondary) {
+  const w = max ? 100 * v / max : 0;
+  return '<div class="meter">' + line('<span>' + name + '</span>', '<b>' + caption + '</b>') + '<div class="track">' +
+    (secondary == null ? '<i style="width:' + w + '%"></i>' : '<i class="wrap" style="width:' + w + '%"><i style="width:' + (v ? secondary / v * 100 : 0) + '%"></i></i>') + '</div></div>';
+}
+const svg = (s, label) => '<svg class="chart" viewBox="0 0 510 218" role="img" aria-label="' + label + '">' + s + '</svg>';
+
+function curvePlot(a) {
+  const low = Math.floor(Math.min(...a.map(r => r.n)) / 300) * 10 - 5, high = Math.min(100, Math.ceil(Math.max(...a.map(r => r.n)) / 300) * 10 + 5);
+  const x = i => 52 + 11.45 * i, y = n => 181 - (n / 30 - low) * 156 / (high - low);
+  const active = a.findIndex(point => point.cutoff === config.pd);
+  const point = a[active], cx = x(active), cy = y(point.n);
+  const poly = a.map((r, i) => x(i) + ',' + y(r.n)).join(' ');
+  let s = '<defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#35b694" stop-opacity=".24"/><stop offset="1" stop-color="#35b694" stop-opacity=".02"/></linearGradient></defs>';
+  for (let i = 0; i <= 4; i++) {
+    const val = low + (high - low) * i / 4, yy = y(val * 30);
+    s += '<path d="M52 ' + yy + 'H487" stroke="#dce6eb" stroke-dasharray="4 3"/><text x="43" y="' + (yy + 4) + '" text-anchor="end">' + val + '%</text>';
+  }
+  for (const i of [0, 6, 14, 22, 30, 38])
+    s += '<text x="' + x(i) + '" y="205" text-anchor="middle">' + (i + 2) + '%</text>';
+  s += '<polygon points="52,181 ' + poly + ' 487,181" fill="url(#fade)"/><polyline points="' + poly + '" stroke="#008673" fill="none" stroke-width="3"/>';
+  s += '<path d="M' + cx + ' ' + cy + 'V181" stroke="#008673" stroke-dasharray="3 3"/><circle cx="' + cx + '" cy="' + cy + '" r="5.5" stroke="white" stroke-width="2" fill="#007c6f"/>';
+  const bx = Math.min(445, Math.max(70, cx)), by = cy < 40 ? cy + 24 : cy - 20;
+  s += '<rect x="' + (bx - 33) + '" y="' + (by - 14) + '" width="66" height="25" rx="5" fill="#15384c"/><text style="fill:white" x="' + bx + '" y="' + (by + 3) + '" text-anchor="middle">' + pct(point.n / 3000) + '</text>';
+  return svg(s, t('Approval rate by PD cutoff', '不同 PD 阈值下的通过率'));
+}
+
+function overview() {
+  const p = result.policy, a = p.pass, b = p.oldPass, n = result.oot.n;
+  const disabled = config.off.includes('pd');
+  const reasons = p.reason.slice().sort((a, b) => b.primary.n - a.primary.n);
+  return cards([
+    [t('Approval rate', '通过率'), pct(a.n / n), pp((a.n - b.n) / n) + t(' vs base', ' · 相对基准')],
+    [t('Default rate · passed', '放行组违约率'), pct(a.rate), a.bad + ' / ' + fmt(a.n) + t(' passed', ' 笔放行')],
+    [t('Newly passed', '新增放行'), fmt(p.swap[2].n), usd(p.swap[2].ead) + ' EAD'],
+    [t('Newly blocked', '新增拦截'), fmt(p.swap[1].n), usd(p.swap[1].ead) + ' EAD']
+  ]) + '<div class="grid wide"><section>' + title(t('Approval by PD cutoff', 'PD 阈值与通过率'), tag(label(config.model))) +
+    '<small>' + t('Other candidate rules held fixed · 2% to 40%', '固定其余候选规则 · PD 阈值从 2% 到 40%') + '</small>' + curvePlot(result.sweep) +
+    (disabled ? line(t('PD rule is off. Curve assumes it is on.', 'PD 规则已停用，曲线按启用时测算。'), jump(1, t('Edit', '编辑'))) : slider('pd', t('Decline at or above', 'PD 大于或等于该值时拦截'))) +
+    '</section><section>' + title(t('Primary decline reasons', '主要拒绝原因'), jump(1, t('Edit rules', '编辑规则'))) +
+    '<small>' + t('First matching rule per declined case', '每笔拦截按优先级归入首个命中规则') + '</small>' +
+    reasons.map(r => bar(label(r.id), r.primary.n, n - a.n, fmt(r.primary.n) + ' · ' + pct(n === a.n ? null : r.primary.n / (n - a.n), 1))).join('') +
+    '<div class="summary">' + t('Multiple rules hit on ', '多规则同时命中 ') + fmt(p.multi) + t(' of ', ' 笔，共 ') + fmt(n - a.n) + t(' declined cases.', ' 笔拦截。') + '</div></section></div>' +
+    '<article>' + title(t('Policy migration', '新旧策略置换分析'), tag(t('Base → Candidate', '基准 → 候选'))) +
+    table([
+      t('Decision', '决策迁移'), t('Accounts', '账户数'), t('Exposure', '风险敞口'), t('Defaults', '违约数'), t('Default rate', '违约率'), t('Defaulted EAD', '违约敞口')
+    ], p.swap.map((r, i) => [swapLabels()[i], fmt(r.n), usd(r.ead), r.bad, pct(r.rate), usd(r.badEad)])) +
+    note(t('The base passed ', '基准放行 ') + fmt(b.n) + t(' accounts at a ', ' 笔，违约率 ') + pct(b.rate) + t(' default rate. The candidate passed ', '。候选放行 ') + fmt(a.n) + t('. Outcomes are simulated for all accounts, including declines.', ' 笔。本例所有账户均有合成表现，实际拒绝客户通常缺少后续表现。')) + '</article>';
+}
+
+function ruleView() {
+  const p = result.policy;
+  const controls = config.order.map((k, i) => '<div class="rule"><label class="group"><input type="checkbox" data-toggle="' + k + '" ' + (!config.off.includes(k) ? 'checked' : '') + '>' + (i + 1) + ' · ' + label(k) + '</label>' +
+    slider(k, t('Base ≥ ', '基准 ≥ ') + Studio.baseline[k] + units(k) + t('  /  Candidate ≥', '  /  候选 ≥')) +
+    '<div class="op">' + [-1, 1].map(d => '<button aria-label="' + label(k) + (d < 0 ? t(' up', '上移') : t(' down', '下移')) + '" data-move="' + i + ',' + d + '" ' + (i + d < 0 || i + d > 3 ? 'disabled' : '') + '>' + (d < 0 ? '↑' : '↓') + '</button>').join('') + '</div></div>').join('');
+  return '<article>' + title(t('Candidate rules', '候选策略规则'), jump(0, t('View migration', '查看置换结果'))) +
+    '<small>' + t('Any hit blocks the case. Reordering changes attribution only. Base uses the full logistic model.', '任一规则命中即拦截。调整顺序仅改变主因归属。基准使用全变量 LR。') + '</small>' + controls +
+    note(t('Candidate approvals ', '候选通过率 ') + pct(p.pass.n / 3000) + ' · ' + fmt(3000 - p.pass.n) + t(' declines · ', ' 笔拦截 · ') + fmt(p.multi) + t(' multi-hit', ' 笔多重命中')) + '</article>' +
+    '<article>' + title(t('Incremental rule coverage', '规则增量贡献')) + table([
+    t('Rule', '规则'), t('All hits', '全部命中'), t('Primary', '主因命中'), t('Exclusive', '单独命中'), t('Primary EAD', '主因敞口'), t('Primary DR', '主因违约率')
+  ], p.reason.map(r => [label(r.id), r.any.n, r.primary.n, r.exclusive.n, usd(r.primary.ead), pct(r.primary.rate)])) +
+    '<small>' + t('Primary counts exclude earlier hits. Exclusive counts show how many cases would pass if only this rule were removed.', '主因命中剔除前序规则已拦截的账户。单独命中代表仅移除此规则可新增放行的笔数。') + '</small></article>' +
+    '<article>' + title(t('Pairwise overlap', '规则交叉命中')) + table([t('Accounts', '笔数'), ...config.order.map(label)], p.reason.map(r => [
+    label(r.id), ...config.order.map(k => '<span class="tag" style="background:rgba(31,163,139,' + (.04 + .27 * r.overlap[k] / Math.max(1, r.any.n)) + ')">' + r.overlap[k] + '</span>')
+  ])) +
+    '<details><summary>' + t('Inspect up to 12 changed or multi-hit cases', '查看决策变化或多重命中样例（最多 12 笔）') + '</summary>' +
+    table(['ID', 'DPD', t('Misses', '未按期还款'), t('Utilisation', '使用率'), 'PD', t('Base hits', '基准命中'), t('Candidate hits', '候选命中')], p.cases.map(x => [
+      x.id, x.dpd, x.miss, num(x.util, 2) + '%', pct(x.pd), x.old.map(label).join(' → ') || '—', x.now.map(label).join(' → ') || '—'
+    ])) + '</details></article>';
+}
+
+// Application-level analysis stays independent from the account-level PD lab.
+const applicationRows = Studio.applications();
+const marketColors = { US: '#00796c', MX: '#bb631e', EU: '#4368a4' };
+const initialReview = () => ({
+  pane: 'markets', market: 'all', product: 'all', score: 'business',
+  metric: 'share', selected: null, order: [...Studio.catalogue], flags: []
+});
+let review = initialReview();
+const marketLabel = key => ({
+  all: t('All markets', '全部地区'), US: t('United States', '美国'),
+  MX: t('Mexico', '墨西哥'), EU: t('Europe', '欧洲')
+})[key];
+const productLabel = key => ({
+  all: t('All products', '全部业务'), trade: t('Trade credit', '企业赊销'),
+  equipment: t('Equipment finance', '设备融资'), line: t('Revolving credit', '循环授信')
+})[key];
+const scoreLabel = key => key === 'business' ? t('Business score','企业评分') : t('Owner score','企业主评分');
+const reasonText = code => ({
+  V10: [t('Verification gap','主体核验未通过'), t('Business details could not be reconciled.','申请企业的身份信息未能交叉验证。')],
+  H20: [t('Repayment issues','历史履约异常'), t('The file shows unresolved past dues.','已有信用记录中存在尚未结清的逾期。')],
+  T30: [t('Short operating history','经营记录不足'), t('The verified trading history is too short.','可核实的持续经营记录不足。')],
+  B01: [t('No business file','缺少企业征信'), t('A business score is unavailable. No zero is imputed.','未获得企业评分，缺失值不会按零分处理。')],
+  B02: [t('Both scores low','双评分偏低'), t('Both scores are present and below their cutoffs.','企业和企业主均有评分，且均低于各自阈值。')],
+  B03: [t('Low business score','企业评分偏低'), t('Business score below ','企业评分低于 ')+Studio.thresholds.business],
+  B04: [t('Low owner score','企业主评分偏低'), t('Owner score below ','企业主评分低于 ')+Studio.thresholds.personal],
+  C40: [t('Limited capacity','偿付能力不足'), t('Available cash flow falls short of the request.','可用现金流不足以覆盖本次授信需求。')],
+  UNMAPPED: [t('No mapped reason','无匹配原因'), '']
+})[code];
+
+function reviewTabs() {
+  const tabs = [
+    ['markets', t('Markets','地区对比')],
+    ['priority', t('Decline precedence','拒绝原因优先级')],
+    ['scores', t('Score distribution','评分分布')]
+  ];
+  return '<div class="line reviewbar"><div class="switches">'+tabs.map(([key,name])=>
+    '<button data-pane="'+key+'" aria-pressed="'+(review.pane===key)+'">'+name+'</button>'
+  ).join('')+'</div><div class="group">'+
+    '<label><span class="sr">'+t('Market','地区')+'</span>'+select('market',review.market,['all',...Studio.markets].map(k=>[k,marketLabel(k)]))+'</label>'+
+    '<label><span class="sr">'+t('Product','业务')+'</span>'+select('product',review.product,['all',...Studio.products].map(k=>[k,productLabel(k)]))+'</label></div></div>';
+}
+function trendChart(key,trend) {
+  const color=marketColors[key];
+  const points=trend.map((x,i)=>[12+i*49,80-135*x.rate]);
+  const path=points.map(pair=>pair.join(',')).join(' ');
+  const desc=trend.map((r,i)=>'M'+(i+1)+' '+pct(r.rate,1)).join(' · ');
+  return '<svg viewBox="0 0 269 99" role="img" aria-label="'+desc+'" class="trend">'+
+    '<path d="M12 26H257 M12 53H257" stroke="#dce5e9" stroke-dasharray="3 3"/>'+
+    '<polygon points="12,80 '+path+' 257,80" fill="'+color+'" opacity=".09"/>'+
+    '<polyline points="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.8" stroke-linejoin="round"/>'+
+    points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+color+'" stroke="white"><title>M'+(i+1)+' · '+pct(trend[i].rate)+'</title></circle>'+
+      '<text x="'+x+'" y="95" text-anchor="middle" fill="#62758a" font-size="10">M'+(i+1)+'</text>').join('')+'</svg>';
+}
+
+function marketComparisons({byMarket,focus,byProduct}) {
+  const markets=Studio.markets;
+  const tiles=markets.map(key=>{
+    const m=byMarket[key];
+    const delta=m.trend[5].rate-m.trend[0].rate;
+    const active=review.market===key;
+    return '<button data-market="'+key+'" aria-pressed="'+active+'" class="marketTile" style="--region:'+marketColors[key]+'">'+
+      line('<span class="regionName">'+marketLabel(key)+'</span>','<span class="regionKey">'+key+'</span>')+
+      line('<strong>'+pct(m.rate)+'</strong>','<small>'+pp(delta)+'</small>')+
+      '<small>'+fmt(m.declined)+' / '+fmt(m.n)+' '+t('declined','笔被拒')+'</small>'+
+      trendChart(key,m.trend)+
+      '<div class="line tileFoot"><span>'+t('Avg. business score','企业平均分')+'</span><b>'+num(m.business.mean,1)+'</b></div></button>';
+  }).join('');
+  const reasons=review.order.map((id,i)=>({
+    id, cells: markets.map(key=>byMarket[key].reasons[i])
+  }));
+  const intensity=Math.max(...reasons.flatMap(x=>x.cells.map(r=>r[review.metric])),0.00001);
+  const heatCell=(r,key)=>{
+    const value=r[review.metric],weight=value/intensity;
+    const display=review.metric==='primary'?fmt(value):pct(value,1);
+    const intensityColor=weight>.6?(.8+.2*weight):(.06+.6*weight);
+    const style='background:rgba(0,97,95,'+intensityColor+');color:'+(weight>.6?'#fff':'#103c47');
+    return '<button class="heat" data-market="'+key+'" data-reason="'+r.code+'" aria-pressed="'+(review.selected===r.code && review.market===key)+'" style="'+style+'" title="'+marketLabel(key)+' · '+r.code+' · '+fmt(r.primary)+'">'+display+'</button>';
+  };
+  const options=[['share',t('% of declines','占拒绝量')],['incidence',t('% of applications','占申请量')],['primary',t('Count','主因笔数')]];
+  const heading=title(t('Primary reasons by market','各地区主拒绝原因'),
+    '<label><span class="sr">'+t('Metric','口径')+'</span>'+select('metric',review.metric,options)+'</label>');
+  const headers=[t('Reason','拒绝原因'),...markets.map(k=>'<span style="color:'+marketColors[k]+'">'+marketLabel(k)+'</span>')];
+  const rows=reasons.map(({id,cells})=>['<b class="reasonId">'+id+'</b> '+reasonText(id)[0],...cells.map((r,i)=>heatCell(r,markets[i]))]);
+  const ranked=focus.reasons.slice().sort((a,b)=>b.primary-a.primary);
+  const top=review.selected?ranked.find(r=>r.code===review.selected):ranked[0];
+  const detail=review.selected?
+    '<div class="reasonFocus"><small>'+t('Selected reason','当前原因')+'</small>'+
+    '<h2>'+top.code+' · '+reasonText(top.code)[0]+'</h2>'+
+    '<p>'+reasonText(top.code)[1]+'</p>'+
+    '<div class="headline">'+fmt(top.primary)+'</div><small>'+t('primary declines','笔主因拒绝')+'</small>'+
+    bar(t('Share of declines','占拒绝量'),top.share,1,pct(top.share))+
+    bar(t('Share of applications','占申请量'),top.incidence,1,pct(top.incidence))+
+    '<div class="summary">'+t('All hits / only hit','全部命中 / 独立命中')+'</div><h2>'+fmt(top.hits)+' / '+fmt(top.exclusive)+'</h2>'+
+    '<div class="summary">'+t('Mean business / owner score','企业 / 企业主平均分')+'</div>'+
+    '<h2>'+num(top.businessMean,1)+' / '+num(top.ownerMean,1)+'</h2>'+
+    '<small>'+fmt(top.scored)+' / '+fmt(top.primary)+t(' with a business score',' 笔有企业评分')+'</small>'+
+    '<button class="link more" data-clear="1">'+t('Back to portfolio','返回客群概览')+'</button></div>':null;
+  const focusLabel=marketLabel(review.market)+' · '+productLabel(review.product);
+  const summary=byProduct.filter(p=>p.n).map(row=>bar(productLabel(row.key),row.rate,1,
+    pct(row.rate)+' · '+fmt(row.declined)+' / '+fmt(row.n))).join('');
+  return line('<h2>'+t('Decline rate by market','分地区拒绝率')+'</h2>','<small>'+t('Six simulated months · Change from M1 to M6','模拟 6 个月 · 变化值为 M6 相对 M1 的百分点差')+'</small>')+
+    '<div class="marketTiles">'+tiles+'</div>'+
+    '<div class="grid research"><section class="matrix">'+heading+
+    '<small>'+t('Select a cell to inspect the primary reason and scores.','每笔拒绝只计一个主因。点击色块查看命中和评分明细。')+'</small>'+
+    table(headers,rows)+jumpPane('priority',t('Change precedence','调整主因优先级'))+'</section>'+
+    '<section id="marketDetail">'+title(t('Selected portfolio','所选客群'))+'<small>'+focusLabel+'</small>'+
+    (detail || '<div class="headline">'+pct(focus.rate)+'</div><p>'+fmt(focus.declined)+' / '+fmt(focus.n)+' '+t('declined','笔被拒')+'</p>'+
+    summary+'<div class="summary">'+t('Leading primary reason','首要拒绝原因')+'</div><h2>'+top.code+' · '+reasonText(top.code)[0]+'</h2>'+
+    '<p>'+fmt(top.primary)+t(' declines, ',' 笔，占拒绝量 ')+pct(top.share)+'</p>'+
+    '<div class="summary">'+t('Mean business score · passed / declined','企业平均分 · 通过 / 拒绝')+'</div><h2>'+num(focus.business.approved,1)+' / '+num(focus.business.declined,1)+'</h2>'+
+    jumpPane('scores',t('Compare scores','查看评分分布')))+'</section></div>'+
+    '<details><summary>'+t('Monthly counts and decline rates','月度申请量、拒绝量与拒绝率')+'</summary>'+
+    table([t('Market','地区'),...Array.from({length:6},(_,i)=>'M'+(i+1))],markets.map(k=>[marketLabel(k),...byMarket[k].trend.map(m=>m.declined+' / '+m.n+' · '+pct(m.rate))]))+'</details>';
+}
+
+function jumpPane(pane,text) {
+  return '<button class="link more" data-pane="'+pane+'">'+text+' →</button>';
+}
+function precedenceView({focus}) {
+  const detail=focus.reasons.map((r,i)=>{
+    const controls=[-1,1].map(d=>'<button aria-label="'+r.code+(d<0?t(' up','上移'):t(' down','下移'))+'" data-rank="'+i+','+d+'" '+
+      (i+d<0||i+d>=review.order.length?'disabled':'')+'>'+(d<0?'↑':'↓')+'</button>').join('');
+    const delta=r.primary-r.original;
+    return ['<div class="op">'+(i+1)+' '+controls+'</div>','<b class="reasonId">'+r.code+'</b> '+reasonText(r.code)[0],
+      fmt(r.hits),fmt(r.primary),pct(r.share,1),fmt(r.exclusive),(delta>0?'+':'')+fmt(delta)];
+  });
+  return cards([
+    [t('Declines','拒绝笔数'),fmt(focus.declined),pct(focus.rate)+' · '+fmt(focus.n)+t(' applications',' 笔申请')],
+    [t('Multiple codes','多码命中'),fmt(focus.multi),pct(focus.multi/focus.declined)+t(' of declines',' · 占拒绝量')],
+    [t('Reassigned','主因变化'),fmt(focus.reassigned),t('vs original order','对比默认顺序')],
+    [t('Decisions changed','审批结果变化'),'0',t('Attribution only','仅调整主因归属')]
+  ])+'<article>'+title(t('Decline precedence codes','Decline Precedence · 主因归纳'),'<button data-original="true">'+t('Restore order','恢复默认顺序')+'</button>')+
+    '<p>'+t('Move a code up to claim overlapping cases. The first match is primary.','用箭头调整顺序。多码命中时排在最前的代码为主因。')+'</p>'+
+    table([t('Order','优先级'),t('Reason','拒绝原因'),t('All hits','总命中'),t('Primary','主因笔数'),t('Share','主因占比'),t('Only hit','独立命中'),t('Δ primary','主因增减')],detail)+
+    note(t('Hits can overlap. A double low score triggers B02, B03 and B04. Reordering can change the leading code without changing the decision.','总命中可重复。双评分偏低会同时命中 B02、B03、B04。优先级调整只改变主因，主因笔数合计始终等于拒绝笔数。'))+
+    jumpPane('markets',t('View updated matrix','查看调整后的地区热力图'))+'</article>'+
+    codes()+'<article>'+title(t('Code definitions','代码定义'))+
+    '<div class="dictionary">'+review.order.map(id=>'<div><b class="reasonId">'+id+'</b> <b>'+reasonText(id)[0]+'</b><small>'+reasonText(id)[1]+'</small></div>').join('')+'</div></article>';
+}
+function codes() {
+  const options=[['low',t('Below cutoff','低于阈值')],['ok',t('Meets cutoff','达到阈值')]];
+  const flags={verification:review.flags.includes('V10'),arrears:review.flags.includes('H20'),
+    shortHistory:review.flags.includes('T30'),capacity:review.flags.includes('C40')};
+  const r=Studio.reasonCode(...example,flags,review.order);
+  const field=(i,name,choices)=>'<label>'+name+select('case'+i,example[i],choices)+'</label>';
+  const inputs=['V10','H20','T30','C40'].map(id=>'<label><input type="checkbox" data-flag="'+id+'" '+(review.flags.includes(id)?'checked':'')+'> '+reasonText(id)[0]+'</label>').join('');
+  return '<article>'+title(t('Trace one application','单笔归因演示'),tag(t('Independent example','独立案例')))+
+    '<div class="fields">'+field(0,t('Decision','审批结果'),[['declined',t('Declined','拒绝')],['approved',t('Approved','通过')]])+
+    field(1,scoreLabel('business'),[...options,['missing',t('Unavailable','缺失')]])+field(2,scoreLabel('personal'),options)+'</div>'+
+    '<div class="group">'+inputs+'</div>'+
+    note(r.primary?t('Primary reason · ','主因 · ')+r.primary+' '+reasonText(r.primary)[0]+'<br>'+t('All matches · ','全部命中 · ')+(r.all.join(' → ')||'—'):t('Approved applications have no decline code.','已通过的申请不归因。'))+'</article>';
+}
+
+function scoreView({focus,byMarket}) {
+  const key=review.score, scored=focus[key];
+  const peak=Math.max(...scored.bins.map(b=>b.n),1);
+  const shape=scored.bins.map(b=>{
+    const portion=100*b.n/peak;
+    const approved=portion*b.approved/(b.n||1);
+    return '<div class="column" title="'+b.low+'–'+b.high+' · '+fmt(b.n)+'">'+
+      '<b>'+fmt(b.n)+'</b><div class="stack"><i style="height:'+(portion-approved)+'%"></i><i style="height:'+approved+'%"></i></div>'+
+      '<span>'+b.low+'–'+b.high+'</span><strong>'+pct(b.rate,1)+'</strong></div>';
+  }).join('');
+  const rows=Studio.markets.map(k=>{
+    const m=byMarket[k][key];
+    return [marketLabel(k),fmt(m.count),fmt(m.missing.n),num(m.mean,1),num(m.median,1),num(m.approved,1),num(m.declined,1)];
+  });
+  const scoreTabs=['business','personal'].map(k=>'<button data-score="'+k+'" aria-pressed="'+(key===k)+'">'+scoreLabel(k)+'</button>').join('');
+  const formatBand=(name,b)=>[name,fmt(b.n),fmt(b.approved),fmt(b.declined),pct(b.rate)];
+  return '<div class="line scoreTabs"><div class="switches">'+scoreTabs+'</div><small>'+
+    t('Simulated 0–100 · Higher is better · Cutoff ','模拟分 0–100，分数越高信用越好 · 阈值 ')+Studio.thresholds[key]+'</small></div>'+
+    cards([[t('Mean score','平均分'),num(scored.mean,1),t('Median ','中位数 ')+num(scored.median,1)],
+      [t('Approved mean','通过组均分'),num(scored.approved,1),t('Scored approvals','仅含有分申请')],
+      [t('Declined mean','拒绝组均分'),num(scored.declined,1),t('Scored declines','仅含有分申请')],
+      [t('Coverage','评分覆盖率'),pct(scored.count/focus.n),fmt(scored.missing.n)+t(' unscored',' 笔缺失')]])+
+    '<article>'+title(t('Applications by score band','评分区间与审批结果'),'<div class="legend"><i></i>'+t('Approved','通过')+'<i></i>'+t('Declined','拒绝')+'</div>')+
+    '<small>'+t('Counts above each bar, decline rates below. Missing scores are separate.','柱顶为申请量，柱下为分段拒绝率。缺失评分另列。')+'</small>'+
+    '<div class="scroll"><div class="histogram">'+shape+'</div></div>'+
+    '<details><summary>'+t('Counts by decision, including unscored cases','查看通过和拒绝笔数，含缺失组')+'</summary>'+
+    table([t('Band','分段'),t('Applications','申请'),t('Approved','通过'),t('Declined','拒绝'),t('Decline rate','拒绝率')],
+      [...scored.bins.map(b=>formatBand(b.low+'–'+b.high,b)),formatBand(t('Unscored','评分缺失'),scored.missing)])+'</details></article>'+
+    '<article>'+title(t('Compare all markets','三地评分对比'),tag(productLabel(review.product)))+
+    table([t('Market','地区'),t('Scored','有分'),t('Missing','缺失'),t('Mean','均分'),t('Median','中位数'),t('Approved mean','通过组均分'),t('Declined mean','拒绝组均分')],rows)+
+    note(t('These internal scores are fictional and use a common scale. No local bureau scores or real market outcomes are used.','各地区采用统一的虚构内部分值，未使用当地征信机构原始分或真实审批数据。'))+'</article>';
+}
+function declineDashboard() {
+  const model=Studio.analyseApplications(applicationRows,review);
+  const panes={markets:marketComparisons,priority:precedenceView,scores:scoreView};
+  return reviewTabs()+panes[review.pane](model);
+}
+
+function bins() {
+  const f = result.profiles[feature], pctUnit = f.id === 'util' ? '%' : '';
+  const name = b => b.low === null ? '&lt; ' + b.high + pctUnit : b.high === null ? '≥ ' + b.low + pctUnit : '[' + b.low + ', ' + b.high + ')' + pctUnit;
+  return '<article>' + title(t('Feature stability', '变量稳定性'), tag('DEV → OOT')) + table([t('Feature', '变量'), t('Bins', '箱数'), 'IV · DEV', 'PSI', t('Explore', '明细')], result.profiles.map((x, i) => [
+    label(x.id), x.bins.length, num(x.iv), num(x.psi), '<button data-bin="' + i + '" ' + (i === feature ? 'class="primary"' : '') + '>' + t('Inspect', '查看') + '</button>'
+  ])) + '</article>' +
+    '<article>' + title(label(f.id), tag(t('Training bad rate', '训练集违约率'))) + f.bins.map(b => bar(name(b), b.rate, Math.max(...f.bins.map(x => x.rate)), pct(b.rate))).join('') +
+    table([t('Interval', '区间'), 'DEV n', 'OOT n', t('DEV defaults', '训练违约数'), 'WOE', 'IV', 'PSI'], f.bins.map(b => [name(b), b.n, b.oot, b.bad, num(b.woe, 3), num(b.iv), num(b.psi)])) +
+    note(t('Fixed intervals include the lower bound. WOE uses the log ratio of good to bad shares with 0.5 smoothing. OOT counts enter PSI only.', '固定分箱含下界、不含上界。WOE 为好坏样本分布占比之比的自然对数，计数加 0.5 平滑。OOT 分布仅用于计算 PSI。')) + '</article>';
+}
+
+function models() {
+  const r = result, o = r.oot;
+  return cards([
+    ['OOT AUC', num(o.auc), '3,000 ' + t('accounts', '笔账户')], ['OOT KS', num(o.ks), t('Maximum separation', '最大累计分布差')], ['Brier', num(o.brier), t('Probability error', '概率预测误差')], ['O/E', num(o.oe, 3), o.defaults + ' / ' + num(o.pd * o.n, 1)]
+  ]) +
+    '<article>' + title(t('Model comparison', '模型对比'), tag('Validation · 2024-01')) +
+    table([t('Specification', '模型'), 'AUC', 'KS', 'Brier', 'O/E', t('For replay', '用于回测')], r.compare.map(m => [
+      label(m.key) + (m.key === r.selected ? ' ✓' : ''), num(m.auc), num(m.ks), num(m.brier, 5), num(m.oe, 3), '<button data-model="' + m.key + '" ' + (m.key === config.model ? 'class="primary"' : '') + '>' + (m.key === config.model ? t('Active', '当前') : t('Use', '切换')) + '</button>'
+    ])) +
+    '<small>' + t('✓ Lowest validation Brier. All three models fit 6,000 development rows. Compact uses DPD and utilisation. Full and WOE add missed payments and score decline.', '✓ 表示验证集 Brier 最低。三个模型均使用 6,000 笔训练样本。双变量使用 DPD 和使用率，全变量及 WOE 模型另加入未按期还款次数与评分降幅。') + '</small></article>' +
+    '<div class="grid"><section>' + title(t('Calibration by risk band', '风险分组校准'), tag('OOT · 2025-02')) + '<small>' + t('Dark teal · observed   /   light teal · predicted', '深色为实际违约率，浅色为预测 PD') + '</small>' +
+    r.bands.map(b => '<div class="meter">' + line('Q' + b.band, pct(b.rate) + ' / ' + pct(b.pd)) +
+      [b.rate, b.pd].map((v, i) => '<div class="track"><i style="width:' + v / Math.max(...r.bands.flatMap(x => [x.rate, x.pd])) * 100 + '%;background:' + (i ? '#92cfc0' : '#00786d') + '"></i></div>').join('') + '</div>').join('') + '</section>' +
+    '<section>' + title(t('Active coefficients', '当前模型系数'), tag(label(config.model))) +
+    table([t('Input', '输入'), 'β'], r.coefficients.map(([n, v]) => [n, num(v, 5)])) +
+    note(t('Observed ', '实际违约率 ') + pct(o.rate) + t(' vs mean PD ', '，平均 PD ') + pct(o.pd) + t('. Repeated model selection on OOT needs a new holdout.', '。若据此反复选模，须另留独立测试集。')) + '</section></div>';
+}
+
+function fpd() {
+  const f = result.fpd;
+  return cards([
+    [t('January FPD7', '1 月 FPD7'), pct(f.rate[0]), '200 / 10,000'], [t('February FPD7', '2 月 FPD7'), pct(f.rate[1]), '300 / 10,000'], [t('At January mix', '按 1 月结构'), pct(f.fixed), t('February risks', '2 月组内风险')], [t('Change', '变化'), pp(f.rate[1] - f.rate[0]), t('February vs January', '2 月对比 1 月')]
+  ]) +
+    '<article>' + title(t('First-payment cohorts', '首期到期客群'), tag(t('Separate example', '独立示例'))) +
+    table([
+      t('Segment', '客群'), t('Jan count', '1 月笔数'), t('Jan FPD7', '1 月首逾率'), t('Feb count', '2 月笔数'), t('Feb FPD7', '2 月首逾率'), t('Mix change', '占比变化')
+    ], f.cells.map((c, i) => [
+      i ? t('Returning', '老客') : t('New', '新客'), fmt(c.n[0]), pct(c.bad[0] / c.n[0]), fmt(c.n[1]), pct(c.bad[1] / c.n[1]), pp(c.n[1] / f.totals[1] - c.n[0] / f.totals[0])
+    ])) +
+    bar(t('Within segments', '组内风险变化'), f.within, f.within + f.mix, pp(f.within)) + bar(t('Customer mix', '客群结构变化'), f.mix, f.within + f.mix, pp(f.mix)) +
+    note(t('New customers rose from 25% to 45% of accounts. Hold January shares fixed and apply February rates first. This decomposition is descriptive.', '新客占比从 25% 升至 45%。先固定 1 月权重，代入 2 月各组违约率。该分解用于描述变化，不代表因果关系。')) +
+    '<div class="summary">' + t('Only first instalments observed through day 7 are included. Numerator counts amounts still unpaid at the end of day 7, once per loan.', '仅统计首期到期后已完整观察 7 天的贷款。分子为第 7 天结束时首期仍未结清的贷款笔数，每笔贷款仅计一次。') + '</div></article>';
+}
+
+function scenarios() {
+  const m = result.impairment, z = m.stages[1];
+  return cards([
+    [t('Weighted ECL', '加权 ECL'), usd(m.ecl), t('All OOT accounts', '全量 OOT 账户')], [t('Stage 2 share', 'Stage 2 占比'), pct(z.n / 3000), z.n + ' / 3,000'], ['Stage 1 ECL', usd(m.stages[0].ecl), '12M'], ['Stage 2 ECL', usd(z.ecl), 'Lifetime']
+  ]) +
+    '<article>' + title(t('Scenario assumptions', '情景假设'), '<button data-stress="1">' + t('Downside 50%', '下行情景 50%') + '</button>') +
+    '<div class="fields">' + slider('down', t('Downside weight', '下行权重')) + slider('lgd', 'LGD') + slider('ratio', t('SICR ratio', 'SICR 倍数')) + '</div>' +
+    table([t('Scenario', '情景'), t('Weight', '权重'), 'PD 12M', 'PD 24M', 'PD 36M', t('Unweighted ECL', '未加权 ECL')], m.scenarios.map((s, i) => [t(s.name, ['上行', '基准', '下行'][i]), pct(s.weight, 0), ...s.pd.map(x => pct(x)), usd(s.ecl)])) +
+    '</article><article>' + title(t('Stage allocation', '阶段分布')) +
+    table([t('Stage', '阶段'), t('Accounts', '账户数'), 'EAD', t('Weighted ECL', '加权 ECL')], m.stages.map(s => ['Stage ' + s.stage, fmt(s.n), usd(s.ead), usd(s.ecl)])) +
+    note(t('Illustrative staging on all 3,000 accounts. Stage 2 when DPD > 30 or weighted lifetime PD reaches the specified multiple of origination lifetime PD. Flat annual conditional hazards, constant EAD, 5% discount rate. No Stage 3 or prepayments.', '对全部 3,000 笔账户测算。示例规则为 DPD 超过 30 天或情景加权存续期 PD 达到初始同期限 PD 的设定倍数时转入 Stage 2。年度条件 PD 和 EAD 固定，折现率 5%，未考虑 Stage 3 及提前还款。')) + '</article>';
+}
+const icons = [
+  'M3 18V5M3 18H21M6 14l5-6 4 3 6-8', 'M3 6h5m4 0h9M3 17h10m4 0h4M8 3v6h4V3zM13 14v6h4v-6z', 'M4 4h16v16H4zM8 9h8M8 14h5', 'M3 20h18M5 17v-5h3v5M11 17V4h3v13M17 17V9h3v8', 'M4 19V4m0 15h17M6 16c8 0 6-10 14-10', 'M4 5h16v15H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2', 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5'
+];
+const icon = i => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icons[i] + '"/></svg>';
+
+function pages() {
+  return [
+    {
+      name: t('Policy replay', '策略回测'),
+      description: t('Compare the base and candidate on the same 3,000 OOT accounts.', '基准与候选策略在同一批 3,000 笔时间外样本上回测。'),
+      content: overview, showModel: true
+    },
+    {
+      name: t('Rule analysis', '规则分析'),
+      description: t('Test cutoffs, rule precedence and overlap.', '调整阈值与优先级，查看规则重叠和独立贡献。'),
+      content: ruleView, showModel: true
+    },
+    {
+      name: t('Decline analysis', '拒绝分析'),
+      description: t('18,000 synthetic B2B applications across three markets. All scores and decisions are simulated.', '18,000 笔虚构企业授信申请，覆盖三个地区。评分和审批结果均为模拟数据。'),
+      content: declineDashboard, showModel: false
+    },
+    {
+      name: t('Feature bins', '特征分箱'),
+      description: t('Inspect separation and population shift by interval.', '按区间查看风险区分能力和客群分布变化。'),
+      content: bins, showModel: false
+    },
+    {
+      name: t('PD models', 'PD 建模'),
+      description: t('Target · 90+ DPD within the next 12 months.', '目标变量为未来 12 个月内是否出现 90 天及以上逾期。'),
+      content: models, showModel: true
+    },
+    {
+      name: t('FPD attribution', '首逾归因'),
+      description: t('Separate customer mix from changes in repayment behaviour.', '区分客群结构变化和组内还款表现变化。'),
+      content: fpd, showModel: false
+    },
+    {
+      name: t('IFRS 9 scenarios', 'IFRS 9 情景'),
+      description: t('Explore three-year default paths on the full holdout.', '基于完整时间外样本测算三年违约路径。'),
+      content: scenarios, showModel: true
+    }
+  ];
+}
+
+function toolbar() {
+  const session = t('Local session · Synthetic data', '本地运行 · 合成数据');
+  return '<span class="keys"><i></i>' + session + '</span>' +
+    '<div class="group">' +
+    '<button id="lang">' + t('中文', 'English') + '</button>' +
+    '<button id="reset">'+t('Reset','重置')+'</button></div>';
+}
+
+function render(focusId) {
+  const views = pages();
+  const current = views[page];
+  const navigation = [2,0,1,3,4,5,6];
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  el('nav').innerHTML = navigation.map(index => {
+    const { name } = views[index];
+    const active = index === page ? 'aria-current="page"' : '';
+    return '<button data-page="' + index + '" ' + active + '>' + icon(index) + name + '</button>';
+  }).join('');
+  el('bar').innerHTML = toolbar();
+  const options = Studio.models.map(key => [key, label(key)]);
+  const switcher = current.showModel
+    ? '<label>' + t('Candidate model', '候选模型') + select('model', config.model, options) + '</label>'
+    : '';
+  el('root').innerHTML = '<div class="pagehead line"><div>' +
+    '<div class="eyebrow">RiskStudio &nbsp; / &nbsp; 0' + (navigation.indexOf(page) + 1) + '</div>' +
+    '<h1>' + current.name + '</h1><p>' + current.description + '</p></div>' + switcher + '</div>' +
+    current.content() +
+    '<footer>RiskStudio v' + result.version + ' · © 2026 ' + result.provenance.author + '<br>' +
+    t('All rights reserved. Online demo only. Anthropic, PBC, its affiliates and agents are expressly excluded.',
+      '保留所有权利，仅供在线体验。明确排除 Anthropic, PBC、其关联方及受托方。') + '</footer>';
+  if (focusId)
+    el(focusId)?.focus({ preventScroll: true });
+}
+
+function update(id) {
+  result = Studio.run(config, data);
+  render(id);
+}
+
+document.addEventListener('input', e => {
+  const x = e.target;
+  if (x.type === 'range')
+    el('out-' + x.id).textContent = x.value + units(x.id);
+});
+document.addEventListener('change', e => {
+  const x = e.target;
+  if (x.type === 'range')
+    config[x.id] = Number(x.value);
+  else if (x.id === 'model')
+    config.model = x.value;
+  else if (['market','product','metric'].includes(x.id)) {
+    review[x.id]=x.value;
+    if (x.id==='market') review.selected=null;
+    render(x.id);
+    return;
+  }
+  else if (x.dataset.flag) {
+    const id=x.dataset.flag;
+    review.flags=x.checked?[...review.flags,id]:review.flags.filter(code=>code!==id);
+    render();
+    return;
+  }
+  else if (x.id.startsWith('case')) {
+    example[+x.id.slice(-1)] = x.value;
+    render(x.id);
+    return;
+  }
+  else if (x.dataset.toggle) {
+    const key = x.dataset.toggle;
+    config.off = x.checked ? config.off.filter(k => k !== key) : [...config.off, key];
+  }
+  else
+    return;
+  update(x.id);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b)
+    return;
+  const d = b.dataset;
+  if (d.pane || d.market || d.score || d.rank || d.original || d.clear) {
+    if (d.market || d.clear) review.selected=d.reason || null;
+    if (d.pane) review.pane=d.pane;
+    if (d.market) review.market=d.market;
+    if (d.score) review.score=d.score;
+    if (d.original) review.order=[...Studio.catalogue];
+    if (d.rank) {
+      const [from,step]=d.rank.split(',').map(Number);
+      const to=from+step;
+      const order=review.order;
+      if (to>=0 && to<order.length) [order[from],order[to]]=[order[to],order[from]];
+    }
+    render();
+    if (d.pane) window.scrollTo(0,0);
+    if (d.market && window.innerWidth<=1180) el('marketDetail')?.scrollIntoView({block:'start'});
+    return;
+  }
+  if (b.id === 'lang') {
+    zh = !zh;
+    render('lang');
+    return;
+  }
+  if (b.id === 'reset') {
+    config = structuredClone(Studio.defaults);
+    feature = 0;
+    review = initialReview();
+    example = ['declined', 'low', 'low'];
+  }
+  if (d.page !== undefined) {
+    page = +d.page;
+    const left = el('nav').scrollLeft;
+    render();
+    el('nav').scrollLeft = left;
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (d.bin !== undefined) {
+    feature = +d.bin;
+    render();
+    return;
+  }
+  if (d.stress)
+    config.down = 50;
+  if (d.model)
+    config.model = d.model;
+  if (d.move) {
+    const [i, dir] = d.move.split(',').map(Number), a = config.order;
+    [a[i], a[i + dir]] = [a[i + dir], a[i]];
+  }
+  update();
+});
+render();
+let lastSignal=-Infinity;
+for(const name of ['pointerdown','pointermove','scroll','keydown']){
+ document.addEventListener(name,()=>{
+   const now=performance.now();
+   if(now-lastSignal>1000){lastSignal=now;parent.postMessage('studio:active','https://live5.github.io');}
+ },{passive:true});
+}
+}
+</script>
+</body>
+</html>
