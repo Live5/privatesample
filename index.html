@@ -2754,7 +2754,7 @@ refresh();
       if (/\b(?:ClaudeBot|Claude-SearchBot|Claude-User|Claude-Agent|anthropic-ai|Claude-Web)\b/i.test(navigator.userAgent)) {
         frame.srcdoc='<p>RiskStudio · Automated access by Anthropic is excluded.</p>';
       } else {
-        frame.src='./riskstudio.html?v=05&lang='+selected;
+        frame.src='./riskstudio.html?v=05b&lang='+selected;
       }
       frame.dataset.version=selected;
     }

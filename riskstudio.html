@@ -139,14 +139,14 @@ summary{cursor:pointer;margin-top:12px}
 .stage{padding:15px 0;border-bottom:1px solid var(--edge)}
 .stage em{color:var(--teal);font:600 12px monospace;margin-right:10px}
 .stage b{font-size:13px}
-.stack{display:flex;border-radius:5px;height:12px;overflow:hidden;margin:8px 0;background:#f0f5f8}
-.legend{margin:14px 0 2px;gap:14px;font-size:12px;color:var(--dim)}
-.legend i{display:inline-block;height:9px;width:9px;border-radius:3px;margin-right:5px}
+.flowStrip{display:flex;border-radius:5px;height:12px;overflow:hidden;margin:8px 0;background:#f0f5f8}
+.flowLegend{margin:14px 0 2px;gap:14px;font-size:12px;color:var(--dim)}
+.flowLegend i{display:inline-block;height:9px;width:9px;border-radius:3px;margin-right:5px}
 .tone0{background:#098779}.tone1{background:#c57052}.tone2{background:#eabb55}.tone3{background:#9dbdd4}
 .labHead .link{background:transparent}
 .labHead select{max-width:100%;margin:0}
-@media(max-width:560px){.labHead label{max-width:100%}.labHead .group{gap:6px}.labHead select{padding:7px}.kpi strong{font-size:21px}.stage .line{gap:4px}.legend{gap:8px}}
-.labSelect~fieldset, #runLab{margin-top:3px}
+@media(max-width:560px){.labHead label{max-width:100%}.labHead .group{gap:6px}.labHead select{padding:7px}.kpi strong{font-size:21px}.stage .line{gap:4px}.flowLegend{gap:8px}}
+#runLab{margin-top:3px}
 section:has(#runLab) fieldset, .labSelect~fieldset{margin-top:13px}
 @media(min-width:741px){.fields:has([id^="lab-"]),.fields:has(.meter:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -1296,7 +1296,7 @@ function waterfall() {
     const parts=[r.approved,r.declined,r.review,r.next];
     return `<div class="stage">
       ${line('<h3><em>0'+(i+1)+'</em>'+stageName(r.key)+'</h3>','<b>'+fmt(r.entered)+' · '+usd(r.cost)+'</b>')}
-      <div class="stack">${parts.map((n,j)=>'<i class="tone'+j+'" style="width:'+100*n/(r.entered||1)+'%"></i>').join('')}</div>
+      <div class="flowStrip">${parts.map((n,j)=>'<i class="tone'+j+'" style="width:'+100*n/(r.entered||1)+'%"></i>').join('')}</div>
       <small>${parts.map((n,j)=>n?outcomes[j]+' '+fmt(n):'').filter(Boolean).join('　')}
         ${r.noFile?' · '+t('Missing ','无档 ')+fmt(r.noFile):''}</small></div>`;
   }).join('');
@@ -1308,7 +1308,7 @@ function waterfall() {
     [t('Checks + review','查询与审核成本'),money(cost(s)),shift(cost(s)-cost(base))+t(' vs default',' 较默认')]
   ])+gridPair(
     title(t('Decision path','决策路径'),tag(t('Volume · check fee','进入笔数 · 查询费')))+
-    '<div class="group legend">'+legend+'</div>'+rows+
+    '<div class="group flowLegend">'+legend+'</div>'+rows+
     note(t('Each bar splits the incoming applications. Missing files still incur a fee. Only auto approvals receive offers.',
       '每条色带按本步进入量划分。无档查询同样计费。仅自动通过的申请进入额度与定价模拟。')),
     title(t('Routing rules','分流规则'),tag(t('Synthetic · 0–100','模拟分 · 0–100')))+
