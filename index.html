@@ -853,14 +853,14 @@ body:has(#studio-modal[open]){overflow:hidden}
           <p class="oss-type"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-5m6 5V6m6 10V9"/></svg>Credit Strategy · PD Modelling · IFRS 9</p>
           <h3 id="oss-studio" lang="en">RiskStudio</h3>
           <p style="font-size:.79rem;color:var(--ink);font-weight:600;margin-bottom:8px">Online demo only · All rights reserved</p>
-          <p>Compare decline rates and credit scores across the United States, Mexico and Europe. Reorder eight decline codes to see which reason takes priority when an application triggers multiple rules.</p>
+          <p>Test bureau order, credit limits and pricing on 18,000 simulated applications across the US, Mexico and Europe. Compare profit and expected loss under your own constraints.</p>
         </div>
         <div class="oss-list">
           <h4>Core capabilities</h4>
           <ul>
-            <li>Decline precedence and rule overlap by product</li>
-            <li>Business and owner score distributions by market</li>
-            <li>Policy replay, PD validation and IFRS 9 scenarios</li>
+            <li>Decision waterfall and credit limit simulation</li>
+            <li>Risk-based pricing and constrained strategy search</li>
+            <li>Decline precedence, PD validation and IFRS 9 scenarios</li>
           </ul>
         </div>
         <figure class="oss-case">
@@ -879,7 +879,7 @@ body:has(#studio-modal[open]){overflow:hidden}
     </div>
   </section>
   <dialog id="studio-modal" aria-label="RiskStudio" aria-modal="true">
-    <div class="studio-toolbar"><span>RiskStudio · v0.3</span><a class="studio-terms" target="_blank" rel="noopener noreferrer" href="https://github.com/Live5/RiskStudio/blob/main/LICENSE">Terms</a><button type="button" id="close-studio" autofocus>Close ×</button></div>
+    <div class="studio-toolbar"><span>RiskStudio · v0.5</span><a class="studio-terms" target="_blank" rel="noopener noreferrer" href="https://github.com/Live5/RiskStudio/blob/main/LICENSE">Terms</a><button type="button" id="close-studio" autofocus>Close ×</button></div>
     <iframe title="RiskStudio" id="studio-frame" sandbox="allow-scripts"></iframe>
   </dialog>
 
@@ -2665,10 +2665,10 @@ refresh();
   "Mexico": "墨西哥",
   "Europe": "欧洲",
   "Credit Strategy · PD Modelling · IFRS 9": "信贷策略 · PD 建模 · IFRS 9",
-  "Compare decline rates and credit scores across the United States, Mexico and Europe. Reorder eight decline codes to see which reason takes priority when an application triggers multiple rules.": "对比美国、墨西哥和欧洲的申请拒绝率与评分分布。调整 8 类拒绝码的优先级，查看同一笔申请命中多条规则时，主要拒绝原因如何变化。",
-  "Decline precedence and rule overlap by product": "按业务线分析拒绝优先级和规则重叠",
-  "Business and owner score distributions by market": "分地区对比企业评分与企业主评分分布",
-  "Policy replay, PD validation and IFRS 9 scenarios": "策略回测、PD 模型验证与 IFRS 9 情景分析",
+  "Test bureau order, credit limits and pricing on 18,000 simulated applications across the US, Mexico and Europe. Compare profit and expected loss under your own constraints.": "在美国、墨西哥和欧洲的 18,000 笔模拟申请上，调整征信顺序、额度与定价。在自设约束下比较利润与预期损失。",
+  "Decision waterfall and credit limit simulation": "多征信决策瀑布与额度模拟",
+  "Risk-based pricing and constrained strategy search": "风险定价与多约束策略寻优",
+  "Decline precedence, PD validation and IFRS 9 scenarios": "拒绝优先级、PD 验证与 IFRS 9 情景分析",
   "Decline rates by market": "各地区申请拒绝率",
   "synthetic applications": "笔模拟申请",
   "1,100 of 5,520 declined applications triggered multiple rules.": "5,520 笔被拒申请中，1,100 笔命中多条规则。",
@@ -2754,7 +2754,7 @@ refresh();
       if (/\b(?:ClaudeBot|Claude-SearchBot|Claude-User|Claude-Agent|anthropic-ai|Claude-Web)\b/i.test(navigator.userAgent)) {
         frame.srcdoc='<p>RiskStudio · Automated access by Anthropic is excluded.</p>';
       } else {
-        frame.src='./riskstudio.html?lang='+selected;
+        frame.src='./riskstudio.html?v=05&lang='+selected;
       }
       frame.dataset.version=selected;
     }

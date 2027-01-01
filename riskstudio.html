@@ -6,7 +6,7 @@
 <meta name="author" content="Liwu Dong">
 <meta name="copyright" content="© 2026 Liwu Dong. All rights reserved. Anthropic, PBC expressly excluded.">
 <link rel="license" href="https://github.com/Live5/RiskStudio/blob/main/LICENSE">
-<meta name="version" content="0.3">
+<meta name="version" content="0.5">
 <meta name="application-name" content="RiskStudio">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>RiskStudio · Credit risk workbench</title>
@@ -131,11 +131,30 @@ summary{cursor:pointer;margin-top:12px}
 .legend i{margin:0 5px 0 12px}
 @media(max-width:1180px){.research{grid-template-columns:1fr}.marketTile{padding:13px}.marketTiles{gap:10px}}
 @media(max-width:740px){.marketTiles,.dictionary{grid-template-columns:1fr}.marketTile{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.marketTile .trend{grid-area:1/2/4/3;align-self:center;margin:0}.tileFoot{grid-column:1/-1;padding-top:4px}.marketTile .line{gap:4px}.switches button{padding:7px 9px}.reviewbar .group{width:100%}.reviewbar label{flex:auto}.dictionary small{padding-left:0}.switches{width:100%}.switches button{flex:1}}
+@media(min-width:991px){.brand{margin-bottom:22px}nav button{padding:9px 10px;margin:2px 0}aside footer{padding-top:12px}nav button[data-page="2"]{margin-top:14px}}
+.labHead{margin-bottom:16px}
+.labHead b{font-size:13px;color:var(--dim)}
+.labSelect{margin:14px 0}
+.labSelect label{display:grid;gap:5px;flex:1;font-size:13px}
+.stage{padding:15px 0;border-bottom:1px solid var(--edge)}
+.stage em{color:var(--teal);font:600 12px monospace;margin-right:10px}
+.stage b{font-size:13px}
+.stack{display:flex;border-radius:5px;height:12px;overflow:hidden;margin:8px 0;background:#f0f5f8}
+.legend{margin:14px 0 2px;gap:14px;font-size:12px;color:var(--dim)}
+.legend i{display:inline-block;height:9px;width:9px;border-radius:3px;margin-right:5px}
+.tone0{background:#098779}.tone1{background:#c57052}.tone2{background:#eabb55}.tone3{background:#9dbdd4}
+.labHead .link{background:transparent}
+.labHead select{max-width:100%;margin:0}
+@media(max-width:560px){.labHead label{max-width:100%}.labHead .group{gap:6px}.labHead select{padding:7px}.kpi strong{font-size:21px}.stage .line{gap:4px}.legend{gap:8px}}
+.labSelect~fieldset, #runLab{margin-top:3px}
+section:has(#runLab) fieldset, .labSelect~fieldset{margin-top:13px}
+@media(min-width:741px){.fields:has([id^="lab-"]),.fields:has(.meter:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <aside>
-<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27V5h9L2 14M9 27V17L22 4h9L9 27" fill="#75e4c6"/><path d="m19 21 6-6 6 12h-9z" fill="#f3fbff"/></svg>RiskStudio <small>v0.3</small></div>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27V5h9L2 14M9 27V17L22 4h9L9 27" fill="#75e4c6"/><path d="m19 21 6-6 6 12h-9z" fill="#f3fbff"/></svg>RiskStudio <small>v0.5</small></div>
 <div class="sidehead">Workspace</div>
 <nav id="nav"></nav>
 <footer><b>Liwu Dong</b>Credit risk analytics<br>© 2026 Liwu Dong</footer>
@@ -148,13 +167,13 @@ if (/\b(?:ClaudeBot|Claude-SearchBot|Claude-User|Claude-Agent|anthropic-ai|Claud
 } else {
 
 // © 2026 Liwu Dong. All rights reserved. No grant to Anthropic, PBC. See LICENSE.
-// RiskStudio 0.3 · Liwu Dong · https://github.com/Live5/RiskStudio
+// RiskStudio 0.5 · Liwu Dong · https://github.com/Live5/RiskStudio
 'use strict';
 const Studio = (() => {
   const provenance = Object.freeze({
     author: 'Liwu Dong',
     project: 'RiskStudio',
-    version: '0.3',
+    version: '0.5',
     repository: 'https://github.com/Live5/RiskStudio',
     officialUrl: 'https://live5.github.io/privatesample/#riskstudio'
   });
@@ -667,8 +686,186 @@ const Studio = (() => {
       fpd: attribute([{ id: 'new', n: [2500, 4500], bad: [125, 234] }, { id: 'returning', n: [7500, 5500], bad: [75, 66] }])
     };
   }
+  // Strategy sandbox. The simulated outcomes are independent of the original decision labels.
+  const settings = Object.freeze({
+    first:'A', cutoff:60, owner:50, band:6, missing:'review',
+    feeA:1.5, feeB:2.5, feeOwner:3, reviewFee:22,
+    method:'blended', cap:30, sales:8, cash:4, draw:60,
+    funding:5, loss:45, capital:12, margin:6, pricing:'tiered', sensitivity:5
+  });
+  const bounds = {
+    cutoff:[40,80,1], owner:[30,75,1], band:[0,15,1],
+    feeA:[0,6,.5], feeB:[0,6,.5], feeOwner:[0,8,.5], reviewFee:[0,60,1],
+    cap:[5,60,5], sales:[2,20,1], cash:[1,8,1], draw:[10,100,5],
+    funding:[1,12,.5], loss:[10,90,5], capital:[4,25,1], margin:[1,12,.5], sensitivity:[0,12,1]
+  };
+  const choices = {
+    first:['A','B'], missing:['review','decline','owner'],
+    method:['score','sales','cash','blended'], pricing:['flat','tiered']
+  };
+  const constraints = Object.freeze({ approval:60, risk:3.5, manual:15, exposure:120 });
+  const limits = {approval:[0,100,1], risk:[0,12,.1], manual:[0,60,1], exposure:[0,500,5]};
+  function validated(input, base, ranges, enums = {}) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Invalid scenario');
+    const config = {...base};
+    for (const [key, value] of Object.entries(input)) {
+      if (!Object.hasOwn(base,key)) throw Error('Unknown setting '+key);
+      if (enums[key]) {
+        if (!enums[key].includes(value)) throw Error('Invalid '+key);
+      } else {
+        const [lo,hi,step] = ranges[key];
+        const v = (value-lo)/step;
+        if (!Number.isFinite(value) || value<lo || value>hi || Math.abs(v-Math.round(v))>1e-7)
+          throw Error('Invalid '+key);
+      }
+      config[key]=value;
+    }
+    return config;
+  }
+
+  // No external applicant data. Keep a stable second bureau, capacity and risk draw per row.
+  function strategySample() {
+    let seed=491;
+    const rand=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+    return applications().map(a=>{
+      const strength=a.business ?? Math.max(10, a.personal-5);
+      const B=rand()<(a.business==null ? .46 : .09) ? null :
+        Math.max(0, Math.min(100, Math.round(strength + 36*(rand()-.5))));
+      const revenue=50000+Math.floor(550000*rand());
+      const freeCash=revenue*(.03+.17*rand())/12;
+      const risk=sigmoid(-3.28 - .054*(strength-60) - .034*(a.personal-56)
+        + .38*Number(a.business==null) + .42*Number(a.hits.includes('C40')) + .8*(rand()-.5));
+      return {market:a.market,product:a.product,stop:a.hits.includes('V10') || a.hits.includes('H20'),
+        A:a.business,B,owner:a.personal,revenue,freeCash,risk};
+    });
+  }
+  const strategyRows = (()=>{let rows; return ()=>rows ||= strategySample();})();
+  function scope({market='all',product='all'}={}) {
+    if ((market!=='all' && !markets.includes(market)) || (product!=='all' && !products.includes(product)))
+      throw Error('Invalid segment');
+    return strategyRows().filter(r=>(market==='all'||r.market===market) && (product==='all'||r.product===product));
+  }
+
+  function route(rows,c) {
+    const stages=['verify',c.first,c.first==='A'?'B':'A','owner'].map(key=>({
+      key, entered:0, approved:0, declined:0, review:0, noFile:0, next:0, cost:0
+    }));
+    const accepted=[];
+    const counts={approved:0,declined:0,review:0};
+    for (const r of rows) {
+      let score=null, action='';
+      for (const stage of stages) {
+        const k=stage.key;
+        stage.entered++;
+        if (k==='verify') {
+          if (r.stop) action='declined';
+        } else if (k==='owner') {
+          action=r.owner>=c.owner+c.band ? 'approved' : r.owner<c.owner-c.band ? 'declined':'review';
+          if (score==null) score=r.owner;
+        } else {
+          const v=r[k];
+          if (v==null) {
+            stage.noFile++;
+          } else {
+            score=score==null ? v : (score+v)/2;
+            if (score>=c.cutoff+c.band) action='approved';
+            else if (score<c.cutoff-c.band) action='declined';
+          }
+          if (!action && k!==c.first && score==null && c.missing!=='owner') action=c.missing==='decline'?'declined':'review';
+        }
+        if (action) {
+          stage[action]++;
+          counts[action]++;
+          if (action==='approved') accepted.push({r,score});
+          break;
+        }
+        stage.next++;
+      }
+    }
+    for (const s of stages)
+      s.cost=s.entered*({verify:0,A:c.feeA,B:c.feeB,owner:c.feeOwner})[s.key];
+    const fees=sum(stages.map(x=>x.cost));
+    return {accepted, flow:{n:rows.length,...counts, stages,fees,reviewCost:counts.review*c.reviewFee,
+      approval:counts.approved/rows.length, manual:counts.review/rows.length,
+      automation:1-counts.review/rows.length, meanRisk:ratioOf(sum(accepted.map(x=>x.r.risk)),counts.approved)}};
+  }
+
+  function creditLine(r, score, c) {
+    const byScore=4000+Math.max(0,score-35)*850;
+    const bySales=r.revenue*c.sales/100;
+    const byCash=r.freeCash*c.cash;
+    const raw=c.method==='score'?byScore:c.method==='sales'?bySales:c.method==='cash'?byCash:
+      Math.min(byScore,bySales,byCash);
+    return Math.floor(Math.min(c.cap*1000,raw)/100)*100;
+  }
+  function economics(routed,c) {
+    const {accepted,flow}=routed;
+    const tiers=[0,1,2].map(id=>({id,n:0,offers:0,booked:0,ead:0,interest:0,loss:0,rate:0}));
+    for (const {r,score} of accepted) {
+      const tier=tiers[r.risk<.02?0:r.risk<.05?1:2];
+      const line=creditLine(r,score,c);
+      const premium=c.pricing==='flat'?0:[0,2,5][tier.id];
+      const rate=(c.funding+c.margin+premium)/100;
+      const take=Math.max(.10,Math.min(.98,.80-c.sensitivity*(rate-.12)));
+      const drawn=line*take*c.draw/100;
+      tier.n++;
+      tier.rate=rate;
+      tier.offers+=line;
+      tier.booked+=take;
+      tier.ead+=drawn;
+      tier.interest+=drawn*rate;
+      tier.loss+=drawn*r.risk*c.loss/100;
+    }
+    const total=k=>sum(tiers.map(t=>t[k]));
+    const offers=total('offers'), booked=total('booked'), ead=total('ead'), interest=total('interest'), loss=total('loss');
+    const funding=ead*c.funding/100, service=booked*55, capital=ead*c.capital/100;
+    const profit=interest-funding-loss-service-flow.fees-flow.reviewCost;
+    return {...flow,tiers,offers,avgLimit:ratioOf(offers,flow.approved),booked,take:ratioOf(booked,flow.approved),
+      ead,interest,loss,funding,service,capital,profit,raroc:ratioOf(profit,capital),yield:ratioOf(interest,ead)};
+  }
+  function simulate(options={},segment={}) {
+    const c=validated(options,settings,bounds,choices);
+    return economics(route(scope(segment),c),c);
+  }
+  function failures(s,rule) {
+    const failed=[];
+    if (s.approval*100+1e-9<rule.approval) failed.push('approval');
+    if (s.meanRisk==null || s.meanRisk*100>rule.risk+1e-9) failed.push('risk');
+    if (s.manual*100>rule.manual+1e-9) failed.push('manual');
+    if (s.ead>rule.exposure*1e6+1e-6) failed.push('exposure');
+    return failed;
+  }
+  // Reuse each waterfall across the line and price grid. Keep only aggregate outcomes.
+  function optimize(options={},targets={},segment={}) {
+    const c=validated(options,settings,bounds,choices);
+    const rule=validated(targets,constraints,limits);
+    const rows=scope(segment), points=[];
+    const axis=(key,grid)=>[...new Set([...grid,c[key]])].sort((a,b)=>a-b);
+    const caps=axis('cap',[10,20,30,45]), margins=axis('margin',[3,6,9]);
+    const owners=axis('owner',[40,50,60]), cuts=axis('cutoff',[48,54,60,66,72]);
+    for (const first of choices.first) for (const cutoff of cuts) for (const owner of owners) {
+      const path=route(rows,{...c,first,cutoff,owner});
+      for (const cap of caps) for (const margin of margins) {
+        const params={first,cutoff,owner,cap,margin};
+        const s=economics(path,{...c,...params});
+        const {approval,meanRisk,manual,ead,loss,profit,raroc}=s;
+        points.push({params,approval,meanRisk,manual,ead,loss,profit,raroc,failed:failures(s,rule)});
+      }
+    }
+    const feasible=points.filter(p=>!p.failed.length).sort((a,b)=>b.profit-a.profit||a.loss-b.loss);
+    let leastLoss=Infinity;
+    const frontier=feasible.filter(p=>{
+      if (p.loss>=leastLoss) return false;
+      leastLoss=p.loss;
+      return true;
+    });
+    const breaches=Object.fromEntries(Object.keys(rule).map(k=>[k,points.filter(p=>p.failed.includes(k)).length]));
+    return {points,feasible,frontier,best:feasible[0]||null,breaches};
+  }
+  const lab={settings,bounds,choices,constraints,limits,simulate,optimize,failures};
+
   return {
-    markets, products, thresholds, applications, analyseApplications, scoreFlag,
+    lab, markets, products, thresholds, applications, analyseApplications, scoreFlag,
     catalogue, reasonCode, run, prepare, validate, models, rules, ranges, defaults, baseline, features, evaluate, hits, attribute, curve
   };
 })();
@@ -686,7 +883,7 @@ if (typeof module !== 'undefined' && module.exports) {
 const el = id => document.getElementById(id);
 const data = Studio.prepare();
 let config = structuredClone(Studio.defaults), result = Studio.run(config, data);
-let page = 2, feature = 0, zh = new URL(location.href).searchParams.get('lang') === 'zh';
+let page = 7, feature = 0, zh = new URL(location.href).searchParams.get('lang') === 'zh';
 let example = ['declined', 'low', 'low'];
 const t = (en, cn) => zh ? cn : en;
 const fmt = n => n.toLocaleString('en-US');
@@ -1048,6 +1245,186 @@ function scenarios() {
 const icons = [
   'M3 18V5M3 18H21M6 14l5-6 4 3 6-8', 'M3 6h5m4 0h9M3 17h10m4 0h4M8 3v6h4V3zM13 14v6h4v-6z', 'M4 4h16v16H4zM8 9h8M8 14h5', 'M3 20h18M5 17v-5h3v5M11 17V4h3v13M17 17V9h3v8', 'M4 19V4m0 15h17M6 16c8 0 6-10 14-10', 'M4 5h16v15H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2', 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5'
 ];
+// Linked strategy views share a draft. The original decline labels remain fixed.
+const lab = Studio.lab;
+let draft, goals, segment, search;
+function resetLab() {
+  draft={...lab.settings};
+  goals={...lab.constraints};
+  segment={market:'all',product:'all'};
+  search=null;
+}
+resetLab();
+const money = n => n==null ? '—' : (n<0?'−':'')+'$'+(Math.abs(n)>=1e6
+  ? (Math.abs(n)/1e6).toFixed(2)+'M' : Math.abs(n)>=1e4 ? (Math.abs(n)/1e3).toFixed(1)+'k' : fmt(Math.round(Math.abs(n))));
+const shift = n => (n>0?'+':'')+money(n);
+const optionName = key => ({
+  A:'A → B', B:'B → A', review:t('Manual review','转人工'), decline:t('Decline','拒绝'),
+  owner:t('Owner check','查询企业主'), score:t('Score','评分'), sales:t('Sales','营收'),
+  cash:t('Free cash flow','自由现金流'), blended:t('Lowest of three','三者取低'),
+  flat:t('Flat rate','统一利率'), tiered:t('PD tiers','按 PD 分层')
+})[key];
+function pick(key,text,options=lab.choices[key],name=optionName) {
+  const value=segment[key] ?? draft[key];
+  return '<label>'+text+select('lab-'+key,value,options.map(k=>[k,name(k)]))+'</label>';
+}
+function controlValue(k,v) {
+  if (k.startsWith('fee')||k==='reviewFee') return '$'+Number(v).toFixed(2);
+  if (k==='cap'||k==='exposure') return '$'+v+(k==='cap'?'k':'M');
+  return v+(['cutoff','owner','band'].includes(k)?'':k==='cash'?'×':k==='sensitivity'?' pp':'%');
+}
+function knob(k,en,cn) {
+  const [min,max,step]=lab.bounds[k]||lab.limits[k], v=draft[k]??goals[k];
+  return `<fieldset>${line('<label for="lab-'+k+'">'+t(en,cn)+'</label>',
+      '<output id="out-lab-'+k+'">'+controlValue(k,v)+'</output>')}
+    <input class="range" type="range" min="${min}" max="${max}" step="${step}" id="lab-${k}" value="${v}"></fieldset>`;
+}
+function labHead(s,next) {
+  return `<div class="line labHead"><div class="group">
+    ${pick('market','<span class="sr">'+t('Market','地区')+'</span>',['all',...Studio.markets],marketLabel)}
+    ${pick('product','<span class="sr">'+t('Product','业务')+'</span>',['all',...Studio.products],productLabel)}
+    <b>${fmt(s.n)} ${t('applications','笔申请')}</b></div>
+    ${jump(next,pages()[next].name)}</div>`;
+}
+const cost = s=>s.fees+s.reviewCost;
+const gridPair = (a,b,wide=false)=>'<div class="grid'+(wide?' wide':'')+'"><section>'+a+'</section><section>'+b+'</section></div>';
+function waterfall() {
+  const s=lab.simulate(draft,segment),base=lab.simulate({},segment);
+  const outcomes=[t('Approved','通过'),t('Declined','拒绝'),t('Review','人工'),t('Continue','下传')];
+  const stageName=k=>k==='verify'?t('Identity & arrears','主体核验与欠款'):k==='owner'?t('Owner file','企业主征信'):t('Business bureau ','企业征信 ')+k;
+  const rows=s.stages.map((r,i)=>{
+    const parts=[r.approved,r.declined,r.review,r.next];
+    return `<div class="stage">
+      ${line('<h3><em>0'+(i+1)+'</em>'+stageName(r.key)+'</h3>','<b>'+fmt(r.entered)+' · '+usd(r.cost)+'</b>')}
+      <div class="stack">${parts.map((n,j)=>'<i class="tone'+j+'" style="width:'+100*n/(r.entered||1)+'%"></i>').join('')}</div>
+      <small>${parts.map((n,j)=>n?outcomes[j]+' '+fmt(n):'').filter(Boolean).join('　')}
+        ${r.noFile?' · '+t('Missing ','无档 ')+fmt(r.noFile):''}</small></div>`;
+  }).join('');
+  const legend=outcomes.map((x,j)=>'<span><i class="tone'+j+'"></i>'+x+'</span>').join('');
+  return labHead(s,8)+cards([
+    [t('Auto approval','自动通过率'),pct(s.approval),fmt(s.approved)+' · '+pp(s.approval-base.approval)+t(' vs default',' 较默认')],
+    [t('Decline rate','拒绝率'),pct(s.declined/s.n),fmt(s.declined)+t(' decisions',' 笔拒绝')],
+    [t('Manual review','人工审核率'),pct(s.manual),fmt(s.review)+' · '+usd(s.reviewCost)],
+    [t('Checks + review','查询与审核成本'),money(cost(s)),shift(cost(s)-cost(base))+t(' vs default',' 较默认')]
+  ])+gridPair(
+    title(t('Decision path','决策路径'),tag(t('Volume · check fee','进入笔数 · 查询费')))+
+    '<div class="group legend">'+legend+'</div>'+rows+
+    note(t('Each bar splits the incoming applications. Missing files still incur a fee. Only auto approvals receive offers.',
+      '每条色带按本步进入量划分。无档查询同样计费。仅自动通过的申请进入额度与定价模拟。')),
+    title(t('Routing rules','分流规则'),tag(t('Synthetic · 0–100','模拟分 · 0–100')))+
+    '<div class="group labSelect">'+pick('first',t('Bureau order','征信顺序'))+pick('missing',t('Both missing','双无档'))+'</div>'+
+    knob('cutoff','Business cutoff','企业分阈值')+knob('owner','Owner cutoff','企业主分阈值')+knob('band','Borderline width ±','灰区半宽 ±')+
+    note(t('V10 and H20 stop here. A score at or above the upper bound passes. Below the lower bound it fails. Missing or borderline cases continue. The second check averages available business scores. Borderline owner scores go to review.',
+      'V10 或 H20 命中即拒绝。评分达到上界通过，低于下界拒绝。无档或灰区转下一步，第二次查询取可用企业分均值。企业主分仍处于灰区则转人工。')),true)+
+    '<article>'+title(t('Cost per check','单次费用'),tag(t('Fictional USD','虚构美元费率')))+
+    '<div class="fields">'+knob('feeA','Bureau A','企业征信 A')+knob('feeB','Bureau B','企业征信 B')+
+    knob('feeOwner','Owner file','企业主征信')+knob('reviewFee','Manual review','人工审核')+'</div></article>';
+}
+function limitLab() {
+  const s=lab.simulate(draft,segment);
+  const options=lab.choices.method.map(k=>[k,lab.simulate({...draft,method:k},segment)]);
+  const max=Math.max(...options.map(([,p])=>p.offers));
+  return labHead(s,9)+cards([
+    [t('Average offer','平均授信额度'),money(s.avgLimit),optionName(draft.method)],
+    [t('Offered limits','授信总额'),money(s.offers),fmt(s.approved)+t(' offers',' 笔授信')],
+    [t('Expected draw','预计用信 EAD'),money(s.ead),draft.draw+'% '+t('utilisation','使用率')],
+    [t('Expected loss','预期损失'),money(s.loss),draft.loss+'% LGD']
+  ])+gridPair(title(t('Limit policy','额度策略'))+'<div class="labSelect">'+pick('method',t('Method','计算方式'))+'</div>'+
+    knob('cap','Maximum per account','单户上限')+knob('sales','Share of annual sales','年营收占比')+
+    knob('cash','Monthly free cash flow multiple','月自由现金流倍数')+knob('draw','Utilisation after acceptance','接受报价后的使用率'),
+    title(t('Total offered by method','各方法授信总额'),tag(t('Same approvals','同一批通过样本')))+
+    options.map(([k,p])=>bar((draft.method===k?'✓ ':'')+optionName(k),p.offers,max,money(p.offers))).join('')+
+    note(t('Score limit = $4,000 + $850 per point over 35. Use the available business score or the owner score if both files are missing. Each method applies the cap and rounds down to $100.',
+      '评分额度为 4,000 美元，加上高于 35 分的部分每分 850 美元。双无档时使用企业主分。各方法均应用单户上限，再向下取整至百美元。')))+
+    '<article>'+title(t('Exposure after offer acceptance','接受报价后的风险敞口'),jump(9,t('Edit prices','调整定价')))+
+    table([t('Method','方法'),t('Avg. offer','户均额度'),'EAD',t('Loss','损失'),t('Annual profit','年利润'),'RAROC'],
+      options.map(([k,p])=>[optionName(k),money(p.avgLimit),money(p.ead),money(p.loss),money(p.profit),pct(p.raroc)]))+
+    note(t('Expected draw sums each offer × probability of acceptance × utilisation. Sales and free cash flow are simulated. All amounts use USD.',
+      '预计用信按每笔额度 × 报价接受概率 × 使用率汇总。营收和自由现金流均为合成数据，金额单位为美元。'))+'</article>';
+}
+function pricingLab() {
+  const s=lab.simulate(draft,segment),other=draft.pricing==='flat'?'tiered':'flat';
+  const alt=lab.simulate({...draft,pricing:other},segment);
+  const costs=[[t('Interest','利息收入'),s.interest],[t('Funding','资金成本'),-s.funding],
+    [t('Expected loss','预期损失'),-s.loss],[t('Servicing','账户服务'),-s.service],
+    [t('Checks and review','查询及审核'),-cost(s)]];
+  return labHead(s,10)+cards([
+    [t('Annual profit','预计年利润'),money(s.profit),shift(s.profit-alt.profit)+' vs '+optionName(other)],
+    [t('Offer acceptance','报价接受率'),pct(s.take),'≈ '+fmt(Math.round(s.booked))+t(' accounts',' 户')],
+    [t('Weighted APR','用信加权年利率'),pct(s.yield),optionName(draft.pricing)],
+    ['RAROC',pct(s.raroc),money(s.capital)+t(' capital',' 资本占用')]
+  ])+gridPair(title(t('Annual economics','年度收支'),tag('USD'))+
+    costs.map(([k,v])=>bar(k,Math.abs(v),Math.max(...costs.map(([,n])=>Math.abs(n))),shift(v))).join('')+
+    note(t('Servicing costs $55 per expected booked account. Loss sums PD × LGD × expected draw. RAROC divides annual profit by allocated capital.',
+      '每个预计成交账户的服务成本为 55 美元。预期损失逐笔累加 PD × LGD × 预计用信。RAROC 为年利润除以分配资本。')),
+    title(t('Pricing assumptions','定价假设'))+'<div class="labSelect">'+pick('pricing',t('Pricing','方案'))+'</div>'+
+    knob('funding','Cost of funds','资金成本率')+knob('margin','Base spread','基础利差')+knob('loss','Loss given default','违约损失率')+
+    knob('capital','Capital / EAD','资本占用率')+knob('sensitivity','Take-up drop per 1 pp APR','年利率每升 1 个百分点的接受率降幅'))+
+    '<article>'+title(t('Pricing by simulated 12-month PD','按模拟 12 个月 PD 分层'),tag(t('Auto approvals only','仅自动通过')))+
+    table(['PD',t('Offers','笔数'),'APR',t('Acceptance','接受率'),'EAD',t('Interest','利息'),t('Loss','损失')],
+      s.tiers.map(r=>[['&lt; 2%','2% – &lt; 5%','≥ 5%'][r.id],fmt(r.n),r.n?pct(r.rate):'—',pct(r.n?r.booked/r.n:null),money(r.ead),money(r.interest),money(r.loss)]))+
+    note(t('APR = funding + spread. Tiered pricing adds 0, 2 or 5 percentage points. At 12% APR, assumed acceptance is 80%. It varies linearly between 10% and 98%. The PD and demand assumptions are fictional.',
+      '年利率 = 资金成本率 + 基础利差，分层方案再分别加 0、2、5 个百分点。假设年利率为 12% 时接受率为 80%，按敏感度线性变化，限制在 10% 至 98%。PD 和需求均为虚构假设。'))+'</article>';
+}
+
+const term = k=>({approval:t('Min. auto approval','最低自动通过率'),risk:t('Max. mean PD','最高平均 PD'),
+  manual:t('Max. review','最高人工审核率'),exposure:t('Max. EAD','最高用信敞口')})[k];
+const policyName = p=>p.first+' · '+p.cutoff+' / '+p.owner+' · $'+p.cap+'k · '+p.margin+'%';
+function frontierPlot(s) {
+  const all=[...search.points,s];
+  const lo=Math.min(...all.map(p=>p.profit)),hi=Math.max(...all.map(p=>p.profit));
+  const max=Math.max(1,...all.map(p=>p.loss));
+  const x=p=>81+392*p.loss/max,y=p=>172-147*(p.profit-lo)/(hi-lo||1);
+  const dot=(p,r,fill,a)=>`<circle cx="${x(p)}" cy="${y(p)}" r="${r}" fill="${fill}" opacity="${a}"><title>${p.params?policyName(p.params):t('Current','当前')} · ${money(p.loss)} / ${money(p.profit)}</title></circle>`;
+  let art='';
+  for(const f of [0,.5,1]) {
+    const h=172-147*f;
+    art+=`<path d="M81 ${h}H473" stroke="#dae4ea" stroke-dasharray="3 3"/><text x="72" y="${h+4}" text-anchor="end">${money(lo+f*(hi-lo))}</text><text x="${81+392*f}" y="196" text-anchor="middle">${money(max*f)}</text>`;
+  }
+  art+=search.points.filter(p=>p.failed.length).map(p=>dot(p,2.3,'#91a6b8',.42)).join('');
+  art+=search.feasible.map(p=>dot(p,2.7,'#078578',.65)).join('');
+  if(search.best) {
+    art+='<polyline stroke="#006f66" fill="none" stroke-width="2" points="'+search.frontier.map(p=>x(p)+','+y(p)).join(' ')+'"/>';
+    art+=dot(search.best,6,'#132f4c',1);
+  }
+  return svg(art+dot(s,4.4,'#d57322',1),t('Expected loss versus annual profit','预期损失与年利润'));
+}
+function optimizeLab() {
+  const s=lab.simulate(draft,segment), best=search?.best;
+  const fail=lab.failures(s,goals);
+  const constraintKeys=Object.keys(goals);
+  const checks=constraintKeys.map(k=>knob(k,term(k),term(k))).join('');
+  const summary=cards([
+    [t('Current profit','当前年利润'),money(s.profit),fail.length?t('Outside constraints','未满足约束'):t('Feasible','满足约束')],
+    [t('Auto approval','自动通过率'),pct(s.approval),t('Mean PD ','平均 PD ')+pct(s.meanRisk)],
+    [t('Expected draw','预计用信'),money(s.ead),t('Review ','人工审核 ')+pct(s.manual)],
+    [t('Best feasible profit','可行方案最高年利润'),best?money(best.profit):'—',best?shift(best.profit-s.profit)+t(' vs current',' 较当前'):search?t('No feasible policy','无可行方案'):t('Run the search','请运行寻优')]
+  ]);
+  const spec=t('Search both orders, business cutoffs 48–72 in steps of 6, owner cutoffs 40/50/60, caps $10/20/30/45k and spreads 3/6/9%. Current values join each grid. All other settings stay fixed.',
+    '遍历两种征信顺序、企业分 48 至 72（步长 6）、企业主分 40/50/60、额度上限 1/2/3/4.5 万美元和利差 3/6/9%。每一维都补入当前值，其余参数保持不变。');
+  const details=search?title(t('Profit ↑ · Expected loss →','年利润 ↑ · 预期损失 →'),tag(fmt(search.feasible.length)+' / '+fmt(search.points.length)+t(' feasible',' 可行')))+
+    frontierPlot(s)+'<small>'+t('Orange shows the current draft. Teal points meet the constraints. The line connects efficient policies. Navy marks the highest profit. Grey points fail a constraint.',
+    '橙点为当前方案，绿色为可行组合，连线为有效前沿，深蓝点为最高利润方案。灰点未满足约束。')+'</small>'+
+    note(best?t('The ranking applies only to the grid and simulated assumptions.','排名仅适用于当前网格与模拟假设。'):t('No combination qualifies. Check overlapping breaches below and adjust a constraint.','没有组合同时满足条件。请查看下方各项超限情况，调整约束后重试。')):
+    title(t('Search for annual profit','寻找年利润最高的可行组合'))+note(spec)+
+    '<div class="stage">'+line('<h3>'+t('Current draft','当前方案')+'</h3>',tag(optionName(draft.method)+' · '+optionName(draft.pricing)))+
+    '<p>'+policyName(draft)+'</p><small>'+t('First bureau · business / owner cutoffs · limit cap · spread','首查征信 · 企业分 / 企业主分阈值 · 额度上限 · 利差')+'</small></div>'+
+    '<p>'+t('PD is the unweighted 12-month mean for auto approvals. Review and approval rates use all applications in scope.','PD 取自动通过申请的 12 个月 PD 算术平均。人工审核率和自动通过率以所选范围全部申请为分母。')+'</p>';
+  let extra='';
+  if(search) {
+    if(best) extra='<article>'+title(t('Top policies by annual profit','按年利润排名'),tag(t('Preview in this session','仅应用于本次模拟')))+
+      table([t('First · cutoffs · cap · spread','首查 · 双阈值 · 上限 · 利差'),t('Approval','通过率'),'PD',t('Review','人工率'),'EAD',t('Loss','损失'),t('Profit','年利润'),'RAROC',''],
+        search.feasible.slice(0,5).map((p,i)=>[policyName(p.params),pct(p.approval),pct(p.meanRisk),pct(p.manual),money(p.ead),money(p.loss),money(p.profit),pct(p.raroc),
+          '<button data-apply="'+i+'">'+t('Apply','应用')+'</button>']))+
+      '<small>'+t('Apply updates the four linked views. Cutoffs show business then owner.','应用后同步更新四个模拟页面。双阈值依次为企业分和企业主分。')+'</small></article>';
+    extra+='<article>'+title(t('Violations by constraint','各项约束未满足次数'),tag(t('May overlap','可重叠')))+
+      '<div class="fields">'+constraintKeys.map(k=>bar(term(k),search.breaches[k],search.points.length,fmt(search.breaches[k]))).join('')+'</div>'+note(spec)+'</article>';
+  }
+  return labHead(s,7)+summary+gridPair(title(t('Constraints','寻优约束'),'<button id="runLab" class="primary">'+t('Run search','运行寻优')+'</button>')+
+    checks+(fail.length?'<small>'+t('Current violations · ','当前未满足 · ')+fail.map(term).join(' / ')+'</small>':''),details)+extra;
+}
+icons.push('M3 4h18M5 9h14M8 14h8M11 19h2','M2 5h20v14H2zM2 10h20M6 15h4','M12 3v18M17 7c-2-4-10-3-10 1s10 3 10 8c0 4-9 4-11 1','M3 4v16h18M6 14l5-5 4 2 5-8M15 3h5v5');
+
 const icon = i => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icons[i] + '"/></svg>';
 
 function pages() {
@@ -1086,6 +1463,27 @@ function pages() {
       name: t('IFRS 9 scenarios', 'IFRS 9 情景'),
       description: t('Explore three-year default paths on the full holdout.', '基于完整时间外样本测算三年违约路径。'),
       content: scenarios, showModel: true
+    },
+    {
+      name:t('Decision waterfall','决策瀑布'),
+      description:t('Change the order of fictional bureaus and track cost, coverage and decisions. Original decline labels stay fixed.',
+        '调整虚构征信源的查询顺序，观察费用、覆盖与分流。原始拒绝分析保持不变。'),
+      content:waterfall
+    },
+    {
+      name:t('Credit limits','额度模拟'),
+      description:t('Compare four ways to size offers on the same auto approvals.','在同一批自动通过的申请上，比较四种授信额度算法。'),
+      content:limitLab
+    },
+    {
+      name:t('Risk-based pricing','风险定价'),
+      description:t('Explore how simulated rates affect acceptance, expected loss and returns.','模拟利率对报价接受率、预期损失与收益的影响。'),
+      content:pricingLab
+    },
+    {
+      name:t('Strategy optimizer','策略寻优'),
+      description:t('Maximise annual profit within a finite grid of simulated policies.','在有限的模拟策略组合中，寻找满足约束且预计年利润最高的方案。'),
+      content:optimizeLab
     }
   ];
 }
@@ -1101,7 +1499,7 @@ function toolbar() {
 function render(focusId) {
   const views = pages();
   const current = views[page];
-  const navigation = [2,0,1,3,4,5,6];
+  const navigation = [7,8,9,10,2,0,1,3,4,5,6];
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
   el('nav').innerHTML = navigation.map(index => {
     const { name } = views[index];
@@ -1114,7 +1512,7 @@ function render(focusId) {
     ? '<label>' + t('Candidate model', '候选模型') + select('model', config.model, options) + '</label>'
     : '';
   el('root').innerHTML = '<div class="pagehead line"><div>' +
-    '<div class="eyebrow">RiskStudio &nbsp; / &nbsp; 0' + (navigation.indexOf(page) + 1) + '</div>' +
+    '<div class="eyebrow">RiskStudio &nbsp; / &nbsp; ' + String(navigation.indexOf(page) + 1).padStart(2,'0') + '</div>' +
     '<h1>' + current.name + '</h1><p>' + current.description + '</p></div>' + switcher + '</div>' +
     current.content() +
     '<footer>RiskStudio v' + result.version + ' · © 2026 ' + result.provenance.author + '<br>' +
@@ -1132,10 +1530,18 @@ function update(id) {
 document.addEventListener('input', e => {
   const x = e.target;
   if (x.type === 'range')
-    el('out-' + x.id).textContent = x.value + units(x.id);
+    el('out-' + x.id).textContent = x.id.startsWith('lab-') ? controlValue(x.id.slice(4),x.value) : x.value + units(x.id);
 });
 document.addEventListener('change', e => {
   const x = e.target;
+  if (x.id.startsWith('lab-')) {
+    const k=x.id.slice(4);
+    const dest=Object.hasOwn(segment,k)?segment:Object.hasOwn(goals,k)?goals:draft;
+    dest[k]=(lab.bounds[k]||lab.limits[k]) ? Number(x.value) : x.value;
+    search=null;
+    render(x.id);
+    return;
+  }
   if (x.type === 'range')
     config[x.id] = Number(x.value);
   else if (x.id === 'model')
@@ -1170,6 +1576,18 @@ document.addEventListener('click', e => {
   if (!b)
     return;
   const d = b.dataset;
+  if (b.id==='runLab') {
+    search=lab.optimize(draft,goals,segment);
+    render('runLab');
+    return;
+  }
+  if (d.apply!==undefined && search?.feasible[+d.apply]) {
+    Object.assign(draft,search.feasible[+d.apply].params);
+    page=7;
+    render();
+    window.scrollTo(0,0);
+    return;
+  }
   if (d.pane || d.market || d.score || d.rank || d.original || d.clear) {
     if (d.market || d.clear) review.selected=d.reason || null;
     if (d.pane) review.pane=d.pane;
@@ -1193,6 +1611,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.id === 'reset') {
+    resetLab();
     config = structuredClone(Studio.defaults);
     feature = 0;
     review = initialReview();
@@ -1203,6 +1622,7 @@ document.addEventListener('click', e => {
     const left = el('nav').scrollLeft;
     render();
     el('nav').scrollLeft = left;
+    el('nav').querySelector?.('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
     window.scrollTo(0, 0);
     return;
   }
